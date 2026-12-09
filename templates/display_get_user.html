@@ -1,13 +1,5 @@
 {% extends 'widgets/widget_template.html' %}
-{% load custom_template %}
-{% block custom_title_prop %}
-  {% if title_logo %}
-    style="background-size: auto 60%; background-position: 50%; background-repeat: no-repeat; background-image: url('/app_resource/{{ title_logo }}');"
-  {% endif %}
-{% endblock %}
-{% block title1 %}{{ title1 }}{% endblock %}
-{% block title2 %}{{ title2 }}{% endblock %}
-{% block custom_tools %}{% endblock %}
+{% block title %}Get User{% endblock %}
 {% block widget_content %}
   <!-- Main Start Block -->
   <!-- File: display_get_user.html
@@ -107,23 +99,23 @@
             {% for curr_data in result.data %}
               <tr>
                 <td>{{ curr_data.status }}</td>
-                {% if curr_data.profile.displayName %}
-                  <td>{{ curr_data.profile.displayName }}</td>
+                {% if (curr_data.profile or {}).get("displayName") %}
+                  <td>{{ (curr_data.profile or {}).get('displayName', '') or "" }}</td>
                 {% else %}
                   <td>None</td>
                 {% endif %}
-                {% if curr_data.profile.title %}
-                  <td>{{ curr_data.profile.title }}</td>
+                {% if (curr_data.profile or {}).get("title") %}
+                  <td>{{ (curr_data.profile or {}).get('title', '') or "" }}</td>
                 {% else %}
                   <td>None</td>
                 {% endif %}
-                <td>{{ curr_data.profile.firstName }}</td>
-                <td>{{ curr_data.profile.lastName }}</td>
-                <td>{{ curr_data.profile.email }}</td>
+                <td>{{ (curr_data.profile or {}).get('firstName', '') or "" }}</td>
+                <td>{{ (curr_data.profile or {}).get('lastName', '') or "" }}</td>
+                <td>{{ (curr_data.profile or {}).get('email', '') or "" }}</td>
                 <td>
                   <a href="javascript:;"
                      class="no-word-wrap"
-                     onclick="context_menu(this, [{'contains': ['okta user id'], 'value': '{{ curr_data.id|escapejs }}' }], 0, {{ container.id }}, null, false);">
+                     onclick="context_menu(this, [{'contains': ['okta user id'], 'value': {{ curr_data.id|default("") |tojson|forceescape }} }], 0, {{ container|tojson|forceescape }}, null, false);">
                     {{ curr_data.id }}
                     &nbsp;<span class="fa fa-caret-down" style="font-size: smaller;"></span>
                   </a>

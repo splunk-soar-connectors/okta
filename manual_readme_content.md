@@ -42,15 +42,14 @@ pagination mechanism.
 
   - This will fetch all 950 items
 
-## Port Information
+## Connection
 
-The app uses HTTP/ HTTPS protocol for communicating with the Okta server. Below are the default
-ports used by Splunk SOAR.
+Use the Okta organization's HTTPS URL. Certificate verification is enabled by default.
 
-|         Service Name | Transport Protocol | Port |
-|----------------------|--------------------|------|
-|         http | tcp | 80 |
-|         https | tcp | 443 |
+## Make request
+
+This action sends relative paths to the configured Okta Management API using the asset's API
+token. It returns the HTTP status code and response body, including for Okta error responses.
 
 ## Permissions
 
@@ -95,13 +94,3 @@ The following tables show the Details of the roles and what they can perform.
 | API_ACCESS_MANAGEMENT_ADMIN | API Access Management Administrator | Build custom authorization servers to protect your API endpoints. |
 | REPORT_ADMIN | Report Administrator | View all reports and the System log. |
 | MOBILE_ADMIN | Mobile Administrator | Perform actions related to mobile policies, sign-on policies, mobile devices, and Okta Mobile. |
-
-Port Information
-
-The app uses HTTP/ HTTPS protocol for communicating with the Okta server. Below are the default
-ports used by Splunk SOAR.
-
-|         Service Name | Transport Protocol | Port |
-|----------------------|--------------------|------|
-|         http | tcp | 80 |
-|         https | tcp | 443 |

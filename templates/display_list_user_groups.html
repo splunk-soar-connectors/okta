@@ -1,16 +1,8 @@
 {% extends 'widgets/widget_template.html' %}
-{% load custom_template %}
-{% block custom_title_prop %}
-  {% if title_logo %}
-    style="background-size: auto 60%; background-position: 50%; background-repeat: no-repeat; background-image: url('/app_resource/{{ title_logo }}');"
-  {% endif %}
-{% endblock %}
-{% block title1 %}{{ title1 }}{% endblock %}
-{% block title2 %}{{ title2 }}{% endblock %}
-{% block custom_tools %}{% endblock %}
+{% block title %}List User Groups{% endblock %}
 {% block widget_content %}
   <!-- Main Start Block -->
-  <!-- File: display_set_password.html
+  <!-- File: display_list_user_groups.html
   Copyright (c) 2018-2026 Splunk Inc.
 
   Licensed under the Apache License, Version 2.0 (the "License");
@@ -88,35 +80,35 @@
       <!------------------- For each Result ---------------------->
       {% if result.data %}
         {% for curr_data in result.data %}
-          <h3 class="wf-h3-style">{{ curr_data.profile.name }}</h3>
+          <h3 class="wf-h3-style">{{ (curr_data.profile or {}).get('name', '') or "" }}</h3>
           <table class="wf-table-horizontal">
             <tr>
               <th>ID</th>
               <td>
                 <a href="javascript:;"
-                   onclick="context_menu(this, [{'contains': ['okta group id'], 'value': '{{ curr_data.id|escapejs }}' }], 0, {{ container.id }}, null, false);">
+                   onclick="context_menu(this, [{'contains': ['okta group id'], 'value': {{ curr_data.id|default("") |tojson|forceescape }} }], 0, {{ container|tojson|forceescape }}, null, false);">
                   {{ curr_data.id }}
                   &nbsp;<span class="fa fa-caret-down" style="font-size: smaller;"></span>
                 </a>
               </td>
             </tr>
             <tr>
-              <th>FIRST NAME</th>
-              <td>{{ curr_data.profile.firstName }}</td>
+              <th>NAME</th>
+              <td>{{ (curr_data.profile or {}).get('name', '') or "" }}</td>
             </tr>
             <tr>
-              <th>LAST NAME</th>
-              <td>{{ curr_data.profile.lastName }}</td>
+              <th>DESCRIPTION</th>
+              <td>{{ (curr_data.profile or {}).get('description', '') or "" }}</td>
             </tr>
             <tr>
-              <th>EMAIL</th>
-              <td>{{ curr_data.profile.email }}</td>
+              <th>TYPE</th>
+              <td>{{ curr_data.type }}</td>
             </tr>
           </table>
           <br>
         {% endfor %}
       {% else %}
-        <p class="wf-h4-style">Could not set password</p>
+        <p class="wf-h4-style">No user groups found</p>
       {% endif %}
       <br>
       <!------------------- For each Result END ---------------------->

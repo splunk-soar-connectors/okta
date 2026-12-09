@@ -1,13 +1,5 @@
 {% extends 'widgets/widget_template.html' %}
-{% load custom_template %}
-{% block custom_title_prop %}
-  {% if title_logo %}
-    style="background-size: auto 60%; background-position: 50%; background-repeat: no-repeat; background-image: url('/app_resource/{{ title_logo }}');"
-  {% endif %}
-{% endblock %}
-{% block title1 %}{{ title1 }}{% endblock %}
-{% block title2 %}{{ title2 }}{% endblock %}
-{% block custom_tools %}{% endblock %}
+{% block title %}Get Group{% endblock %}
 {% block widget_content %}
   <!-- Main Start Block -->
   <!-- File: display_get_group.html
@@ -103,13 +95,13 @@
           <tbody>
             {% for curr_data in result.data %}
               <tr>
-                <td>{{ curr_data.profile.name }}</td>
-                <td>{{ curr_data.profile.description }}</td>
+                <td>{{ (curr_data.profile or {}).get('name', '') or "" }}</td>
+                <td>{{ (curr_data.profile or {}).get('description', '') or "" }}</td>
                 <td>{{ curr_data.type }}</td>
                 <td>
                   <a class="no-word-wrap"
                      href="javascript:;"
-                     onclick="context_menu(this, [{'contains': ['okta group id'], 'value': '{{ curr_data.id|escapejs }}' }], 0, {{ container.id }}, null, false);">
+                     onclick="context_menu(this, [{'contains': ['okta group id'], 'value': {{ curr_data.id|default("") |tojson|forceescape }} }], 0, {{ container|tojson|forceescape }}, null, false);">
                     {{ curr_data.id }}
                     &nbsp;<span class="fa fa-caret-down" style="font-size: smaller;"></span>
                   </a>
