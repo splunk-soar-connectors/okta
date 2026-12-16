@@ -11,4 +11,9 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+
+# SOAR loads dotted view paths by importing this package first.
+from . import views
+
+
 """Splunk SOAR connector for Okta."""

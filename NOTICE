@@ -400,7 +400,7 @@ Please navigate to https://github.com/sarugaku/shellingham to obtain a copy of t
 
 @@@@============================================================================
 
-Library: splunk-soar-sdk - 10.0.0
+Library: splunk-soar-sdk - 10.1.1
 Homepage: https://github.com/phantomcyber/splunk-soar-sdk
 License: Apache-2.0
 License Text:

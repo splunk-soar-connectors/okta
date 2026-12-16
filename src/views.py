@@ -11,45 +11,19 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from soar_sdk.action_results import PermissiveActionOutput
+import re
+from pathlib import Path
 
-from .app import app
-
-
-def view_rows(outputs: list[PermissiveActionOutput]) -> dict:
-    return {"results": [{"data": [item.model_dump() for item in outputs]}]}
+from soar_sdk.views.template_renderer import get_template_renderer
 
 
-@app.view_handler(template="display_add_group.html")
-def display_add_group(outputs: list[PermissiveActionOutput]) -> dict:
-    return view_rows(outputs)
+TEMPLATES_DIR = Path(__file__).resolve().parents[1] / "templates"
+LEADING_HTML_COMMENTS = re.compile(r"\A\s*(?:<!--.*?-->\s*)+", re.DOTALL)
 
 
-@app.view_handler(template="display_get_group.html")
-def display_get_group(outputs: list[PermissiveActionOutput]) -> dict:
-    return view_rows(outputs)
-
-
-@app.view_handler(template="display_get_user.html")
-def display_get_user(outputs: list[PermissiveActionOutput]) -> dict:
-    return view_rows(outputs)
-
-
-@app.view_handler(template="display_identity_providers.html")
-def display_identity_providers(outputs: list[PermissiveActionOutput]) -> dict:
-    return view_rows(outputs)
-
-
-@app.view_handler(template="display_list_user.html")
-def display_list_user(outputs: list[PermissiveActionOutput]) -> dict:
-    return view_rows(outputs)
-
-
-@app.view_handler(template="display_list_user_groups.html")
-def display_list_user_groups(outputs: list[PermissiveActionOutput]) -> dict:
-    return view_rows(outputs)
-
-
-@app.view_handler(template="display_set_password.html")
-def display_set_password(outputs: list[PermissiveActionOutput]) -> dict:
-    return view_rows(outputs)
+def display_identity_providers(action, all_app_runs, context):
+    results = [{"data": result.get_data()} for _, action_results in all_app_runs for result in action_results]
+    renderer = get_template_renderer(templates_dir=str(TEMPLATES_DIR))
+    html = renderer.render_template("display_identity_providers.html", {**context, "results": results})
+    context["prerender"] = True
+    return LEADING_HTML_COMMENTS.sub("", html)

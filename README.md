@@ -16,6 +16,7 @@ The pagination mechanism has been implemented for the investigative actions ment
 - list user groups
 - list providers
 - list roles
+- get user groups
 
 The pagination mechanism has been explained below.
 
@@ -56,10 +57,20 @@ pagination mechanism.
 
 Use the Okta organization's HTTPS URL. Certificate verification is enabled by default.
 
+## User suspension and revocation
+
+Disable User revokes sessions and associated OAuth and OpenID Connect tokens after it suspends
+an active user. If the revocation step fails, run Clear User Sessions for that user to retry it.
+
 ## Make request
 
 This action sends relative paths to the configured Okta Management API using the asset's API
 token. It returns the HTTP status code and response body, including for Okta error responses.
+
+## Action result displays
+
+Add Group, Get Group, Get User, List User Groups, List Users, and Set Password use built-in
+SOAR tables. List Providers groups each provider's scopes and endpoints in a custom view.
 
 ## Permissions
 
@@ -121,7 +132,7 @@ VARIABLE | REQUIRED | TYPE | DESCRIPTION
 [add group](#action-add-group) - Add a group <br>
 [add group user](#action-add-group-user) - Add a user to an Okta group <br>
 [assign role](#action-assign-role) - Assign a role to a user <br>
-[clear user sessions](#action-clear-user-sessions) - Clears the specified user's sessions <br>
+[clear user sessions](#action-clear-user-sessions) - Clears the specified user's sessions and revokes associated OAuth and OpenID Connect tokens <br>
 [disable user](#action-disable-user) - Disables the specified user <br>
 [enable user](#action-enable-user) - Enables the specified user <br>
 [get group](#action-get-group) - Get information about a group <br>
@@ -184,19 +195,19 @@ action_result.status | string | | success failure |
 action_result.message | string | | |
 action_result.parameter.name | string | | |
 action_result.parameter.description | string | | |
+action_result.data.\*.id | string | `okta group id` | 00gesvnn7wvqbyKSY0h7 |
+action_result.data.\*.profile.name | string | | Test Group |
+action_result.data.\*.profile.description | string | | This is my test group from an action |
+action_result.data.\*.type | string | | OKTA_GROUP |
 action_result.data.\*.\_links.apps.href | string | `url` | https://your-org.okta.com/api/v1/groups/00gesvnn7wvqbyKSY0h7/apps |
 action_result.data.\*.\_links.logo.\*.href | string | `url` | https://op1static.oktacdn.com/assets/img/logos/groups/okta-medium.d7fb831bc4e7e1a5d8bd35dfaf405d9e.png |
 action_result.data.\*.\_links.logo.\*.name | string | | medium |
 action_result.data.\*.\_links.logo.\*.type | string | | image/png |
 action_result.data.\*.\_links.users.href | string | `url` | https://your-org.okta.com/api/v1/groups/00gesvnn7wvqbyKSY0h7/users |
 action_result.data.\*.created | string | | 2018-04-23T17:48:55.000Z |
-action_result.data.\*.id | string | `okta group id` | 00gesvnn7wvqbyKSY0h7 |
 action_result.data.\*.lastMembershipUpdated | string | | 2018-04-23T17:48:55.000Z |
 action_result.data.\*.lastUpdated | string | | 2018-04-23T17:48:55.000Z |
-action_result.data.\*.objectClass | string | | okta:user_group |
-action_result.data.\*.profile.description | string | | This is my test group from an action |
-action_result.data.\*.profile.name | string | | Test Group |
-action_result.data.\*.type | string | | OKTA_GROUP |
+action_result.data.\*.objectClass.\* | string | | okta:user_group |
 action_result.summary.group_id | string | `okta group id` | 00gesvtfjhpW2IyC00h7 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
@@ -230,7 +241,6 @@ action_result.data.\*.user_name | string | `user name` `email` | |
 action_result.data.\*.group_name | string | | |
 action_result.data.\*.user_id | string | `okta user id` | |
 action_result.data.\*.group_id | string | `okta group id` | |
-action_result.data.\*.status | string | | success failed |
 action_result.summary.group_id | string | | 00gw7z0fzcJdhfDSb0h7 |
 action_result.summary.group_name | string | | test_group |
 action_result.summary.user_id | string | | 00u149z08g1Ln68zy0h8 |
@@ -275,7 +285,7 @@ summary.total_objects_successful | numeric | | 1 |
 
 ## action: 'clear user sessions'
 
-Clears the specified user's sessions
+Clears the specified user's sessions and revokes associated OAuth and OpenID Connect tokens
 
 Type: **contain** <br>
 Read only: **False**
@@ -375,6 +385,17 @@ DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 action_result.status | string | | success failure |
 action_result.message | string | | |
 action_result.parameter.group_id | string | `okta group id` | |
+action_result.data.\*.profile.name | string | | Everyone West Coast Users |
+action_result.data.\*.profile.description | string | | All users in your organization West Coast Users |
+action_result.data.\*.profile.dn | string | | CN=Allowed RODC Password Replication Group,CN=Users,DC=corp,DC=contoso,DC=com |
+action_result.data.\*.profile.externalId | string | | ytek0Im3QUKSXkLUVICyig== |
+action_result.data.\*.profile.groupScope | string | | Domain Local |
+action_result.data.\*.profile.groupType | string | | Security |
+action_result.data.\*.profile.objectSid | string | | S-1-5-21-3790544232-372029393-2474287633-571 |
+action_result.data.\*.profile.samAccountName | string | | Allowed RODC Password Replication Group |
+action_result.data.\*.profile.windowsDomainQualifiedName | string | | CORP\\Allowed RODC Password Replication Group |
+action_result.data.\*.type | string | | BUILT_IN OKTA_GROUP |
+action_result.data.\*.id | string | `okta group id` | 00gesha2ooDwDRfRI0h7 |
 action_result.data.\*.\_links.apps.href | string | `url` | https://your-org.okta.com/api/v1/groups/00gesha2ooDwDRfRI0h7/apps |
 action_result.data.\*.\_links.logo.\*.href | string | `url` | https://op1static.oktacdn.com/assets/img/logos/groups/okta-medium.d7fb831bc4e7e1a5d8bd35dfaf405d9e.png |
 action_result.data.\*.\_links.logo.\*.name | string | | medium |
@@ -382,21 +403,10 @@ action_result.data.\*.\_links.logo.\*.type | string | | image/png |
 action_result.data.\*.\_links.source.href | string | | https://your-org.okta.com/api/v1/apps/0oambdtud0Skc25180h7 |
 action_result.data.\*.\_links.users.href | string | `url` | https://your-org.okta.com/api/v1/groups/00gesha2ooDwDRfRI0h7/users |
 action_result.data.\*.created | string | | 2018-04-22T02:45:22.000Z |
-action_result.data.\*.id | string | `okta group id` | 00gesha2ooDwDRfRI0h7 |
 action_result.data.\*.lastMembershipUpdated | string | | 2018-04-22T02:45:22.000Z |
 action_result.data.\*.lastUpdated | string | | 2018-04-22T02:45:22.000Z |
-action_result.data.\*.objectClass | string | | okta:user_group |
-action_result.data.\*.profile.description | string | | All users in your organization West Coast Users |
-action_result.data.\*.profile.dn | string | | CN=Allowed RODC Password Replication Group,CN=Users,DC=corp,DC=contoso,DC=com |
-action_result.data.\*.profile.externalId | string | | ytek0Im3QUKSXkLUVICyig== |
-action_result.data.\*.profile.groupScope | string | | Domain Local |
-action_result.data.\*.profile.groupType | string | | Security |
-action_result.data.\*.profile.name | string | | Everyone West Coast Users |
-action_result.data.\*.profile.objectSid | string | | S-1-5-21-3790544232-372029393-2474287633-571 |
-action_result.data.\*.profile.samAccountName | string | | Allowed RODC Password Replication Group |
-action_result.data.\*.profile.windowsDomainQualifiedName | string | | CORP\\Allowed RODC Password Replication Group |
+action_result.data.\*.objectClass.\* | string | | okta:user_group |
 action_result.data.\*.source.id | string | | 0oambdtud0Skc25180h7 |
-action_result.data.\*.type | string | | BUILT_IN OKTA_GROUP |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
 
@@ -422,6 +432,21 @@ DATA PATH | TYPE | CONTAINS | EXAMPLE VALUES
 action_result.status | string | | success failure |
 action_result.message | string | | |
 action_result.parameter.user_id | string | `okta user id` | |
+action_result.data.\*.status | string | | ACTIVE PROVISIONED STAGED |
+action_result.data.\*.profile.displayName | string | | First Last |
+action_result.data.\*.profile.title | string | | Software Engineer |
+action_result.data.\*.profile.firstName | string | | First |
+action_result.data.\*.profile.lastName | string | | Last |
+action_result.data.\*.profile.email | string | `email` | test@splunk.com |
+action_result.data.\*.profile.city | string | | Palo Alto |
+action_result.data.\*.profile.department | string | | Human Resources |
+action_result.data.\*.profile.login | string | `user name` | test@splunk.com |
+action_result.data.\*.profile.middleName | string | | Middle |
+action_result.data.\*.profile.mobilePhone | string | | |
+action_result.data.\*.profile.nickName | string | | |
+action_result.data.\*.profile.secondEmail | string | `email` | test@splunk.com |
+action_result.data.\*.profile.streetAddress | string | | 123 Anystreet |
+action_result.data.\*.id | string | `okta user id` | 00ugfn1pbgCsesAga0h7 |
 action_result.data.\*.\_links.activate.href | string | `url` | https://your-org.okta.com/api/v1/users/00ugfn1pbgCsesAga0h7/lifecycle/activate |
 action_result.data.\*.\_links.activate.method | string | | POST |
 action_result.data.\*.\_links.changePassword.href | string | `url` | https://your-org.okta.com/api/v1/users/00ugdwq3wbdAwsSQA0h7/credentials/change_password |
@@ -455,24 +480,9 @@ action_result.data.\*.credentials.emails.\*.value | string | `email` | test@splu
 action_result.data.\*.credentials.provider.name | string | | OKTA |
 action_result.data.\*.credentials.provider.type | string | | OKTA |
 action_result.data.\*.credentials.recovery_question.question | string | | What is your favorite color? |
-action_result.data.\*.id | string | `okta user id` | 00ugfn1pbgCsesAga0h7 |
 action_result.data.\*.lastLogin | string | | 2018-10-09T00:20:11.000Z |
 action_result.data.\*.lastUpdated | string | | 2018-10-01T07:20:36.000Z |
 action_result.data.\*.passwordChanged | string | | 2018-10-09T00:20:11.000Z |
-action_result.data.\*.profile.city | string | | Palo Alto |
-action_result.data.\*.profile.department | string | | Human Resources |
-action_result.data.\*.profile.displayName | string | | First Last |
-action_result.data.\*.profile.email | string | `email` | test@splunk.com |
-action_result.data.\*.profile.firstName | string | | First |
-action_result.data.\*.profile.lastName | string | | Last |
-action_result.data.\*.profile.login | string | `user name` | test@splunk.com |
-action_result.data.\*.profile.middleName | string | | Middle |
-action_result.data.\*.profile.mobilePhone | string | | |
-action_result.data.\*.profile.nickName | string | | |
-action_result.data.\*.profile.secondEmail | string | `email` | test@splunk.com |
-action_result.data.\*.profile.streetAddress | string | | 123 Anystreet |
-action_result.data.\*.profile.title | string | | Software Engineer |
-action_result.data.\*.status | string | | ACTIVE PROVISIONED STAGED |
 action_result.data.\*.statusChanged | string | | 2018-09-27T10:27:52.000Z |
 action_result.data.\*.type.id | string | | otyaa8hod6wG1QvhR0h7 |
 summary.total_objects | numeric | | 1 |
@@ -660,6 +670,17 @@ action_result.message | string | | |
 action_result.parameter.query | string | | |
 action_result.parameter.filter | string | | |
 action_result.parameter.limit | numeric | | |
+action_result.data.\*.id | string | `okta group id` | 00gaa8hocsNAbvEyn0h7 |
+action_result.data.\*.profile.name | string | | Everyone |
+action_result.data.\*.profile.description | string | | All users in your organization |
+action_result.data.\*.profile.dn | string | | CN=test,CN=Users,DC=corp,DC=contoso,DC=com |
+action_result.data.\*.profile.externalId | string | | LJyUsvmUbEym1qdAPg8usg== |
+action_result.data.\*.profile.groupScope | string | | Universal |
+action_result.data.\*.profile.groupType | string | | Distribution |
+action_result.data.\*.profile.objectSid | string | | S-1-5-21-3790544232-372029393-2474287633-1631 |
+action_result.data.\*.profile.samAccountName | string | | test |
+action_result.data.\*.profile.windowsDomainQualifiedName | string | | CORP\\test |
+action_result.data.\*.type | string | | BUILT_IN |
 action_result.data.\*.\_links.apps.href | string | `url` | https://your-org.okta.com/api/v1/groups/00gaa8hocsNAbvEyn0h7/apps |
 action_result.data.\*.\_links.logo.\*.href | string | `url` | https://op1static.oktacdn.com/assets/img/logos/groups/okta-medium.d7fb831bc4e7e1a5d8bd35dfaf405d9e.png |
 action_result.data.\*.\_links.logo.\*.name | string | | medium |
@@ -667,21 +688,10 @@ action_result.data.\*.\_links.logo.\*.type | string | | image/png |
 action_result.data.\*.\_links.source.href | string | | https://your-org.okta.com/api/v1/apps/0oambdtud0Skc25180h7 |
 action_result.data.\*.\_links.users.href | string | `url` | https://your-org.okta.com/api/v1/groups/00gaa8hocsNAbvEyn0h7/users |
 action_result.data.\*.created | string | | 2017-04-26T01:37:27.000Z |
-action_result.data.\*.id | string | `okta group id` | 00gaa8hocsNAbvEyn0h7 |
 action_result.data.\*.lastMembershipUpdated | string | | 2017-09-07T21:27:50.000Z |
 action_result.data.\*.lastUpdated | string | | 2017-04-26T01:37:27.000Z |
-action_result.data.\*.objectClass | string | | okta:user_group |
-action_result.data.\*.profile.description | string | | All users in your organization |
-action_result.data.\*.profile.dn | string | | CN=test,CN=Users,DC=corp,DC=contoso,DC=com |
-action_result.data.\*.profile.externalId | string | | LJyUsvmUbEym1qdAPg8usg== |
-action_result.data.\*.profile.groupScope | string | | Universal |
-action_result.data.\*.profile.groupType | string | | Distribution |
-action_result.data.\*.profile.name | string | | Everyone |
-action_result.data.\*.profile.objectSid | string | | S-1-5-21-3790544232-372029393-2474287633-1631 |
-action_result.data.\*.profile.samAccountName | string | | test |
-action_result.data.\*.profile.windowsDomainQualifiedName | string | | CORP\\test |
+action_result.data.\*.objectClass.\* | string | | okta:user_group |
 action_result.data.\*.source.id | string | | 0oambdtud0Skc25180h7 |
-action_result.data.\*.type | string | | BUILT_IN |
 action_result.summary.num_groups | numeric | | 4 |
 summary.total_objects | numeric | | 1 |
 summary.total_objects_successful | numeric | | 1 |
@@ -714,6 +724,23 @@ action_result.parameter.query | string | | |
 action_result.parameter.filter | string | | |
 action_result.parameter.search | string | | |
 action_result.parameter.limit | numeric | | |
+action_result.data.\*.status | string | | ACTIVE PROVISIONED |
+action_result.data.\*.profile.firstName | string | | First |
+action_result.data.\*.profile.lastName | string | | Last Name |
+action_result.data.\*.profile.city | string | | Palo Alto |
+action_result.data.\*.profile.department | string | | Human Resources |
+action_result.data.\*.profile.displayName | string | | First Last |
+action_result.data.\*.profile.email | string | `email` | test@splunk.com |
+action_result.data.\*.profile.login | string | `user name` | test@test.com |
+action_result.data.\*.profile.middleName | string | | Middle |
+action_result.data.\*.profile.mobilePhone | string | | |
+action_result.data.\*.profile.nickName | string | | |
+action_result.data.\*.profile.primaryPhone | string | | |
+action_result.data.\*.profile.secondEmail | string | `email` | test@splunk.com |
+action_result.data.\*.profile.streetAddress | string | | 123 Anystreet |
+action_result.data.\*.profile.title | string | | Software Engineer |
+action_result.data.\*.id | string | `okta user id` | 00uf6qknlgEVQhDIF0h7 |
+action_result.data.\*.lastLogin | string | | 2018-10-09T00:20:11.000Z |
 action_result.data.\*.\_links.self.href | string | `url` | https://your-org.okta.com/api/v1/users/00uf6qknlgEVQhDIF0h7 |
 action_result.data.\*.activated | string | | 2018-05-25T21:01:55.000Z |
 action_result.data.\*.created | string | | 2018-05-25T21:01:54.000Z |
@@ -723,25 +750,8 @@ action_result.data.\*.credentials.emails.\*.value | string | `email` | test@splu
 action_result.data.\*.credentials.provider.name | string | | OKTA |
 action_result.data.\*.credentials.provider.type | string | | OKTA |
 action_result.data.\*.credentials.recovery_question.question | string | | What is the food you least liked as a child? |
-action_result.data.\*.id | string | `okta user id` | 00uf6qknlgEVQhDIF0h7 |
-action_result.data.\*.lastLogin | string | | 2018-10-09T00:20:11.000Z |
 action_result.data.\*.lastUpdated | string | | 2018-05-25T21:01:55.000Z |
 action_result.data.\*.passwordChanged | string | | 2018-10-09T00:20:11.000Z |
-action_result.data.\*.profile.city | string | | Palo Alto |
-action_result.data.\*.profile.department | string | | Human Resources |
-action_result.data.\*.profile.displayName | string | | First Last |
-action_result.data.\*.profile.email | string | `email` | test@splunk.com |
-action_result.data.\*.profile.firstName | string | | First |
-action_result.data.\*.profile.lastName | string | | Last Name |
-action_result.data.\*.profile.login | string | `user name` | test@test.com |
-action_result.data.\*.profile.middleName | string | | Middle |
-action_result.data.\*.profile.mobilePhone | string | | |
-action_result.data.\*.profile.nickName | string | | |
-action_result.data.\*.profile.primaryPhone | string | | |
-action_result.data.\*.profile.secondEmail | string | `email` | test@splunk.com |
-action_result.data.\*.profile.streetAddress | string | | 123 Anystreet |
-action_result.data.\*.profile.title | string | | Software Engineer |
-action_result.data.\*.status | string | | ACTIVE PROVISIONED |
 action_result.data.\*.statusChanged | string | | 2018-05-25T21:01:55.000Z |
 action_result.data.\*.type.id | string | | otyaa8hod6wG1QvhR0h7 |
 action_result.summary.num_users | numeric | | 2 4 |
@@ -765,7 +775,7 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 **endpoint** | required | Relative Okta Management API path, such as /api/v1/users. | string | |
 **headers** | optional | JSON object with Accept, Content-Type, If-Match, If-None-Match or Prefer header values. | string | |
 **query_parameters** | optional | Parameters to append to the URL (JSON object or query string). An example is ?key=value&key2=value2 | string | |
-**body** | optional | The body to send with the request (JSON object). An example is {'key': 'value', 'key2': 'value2'} | string | |
+**body** | optional | Request body sent as provided. For JSON, use double-quoted keys and strings, such as {"key": "value"}. | string | |
 **timeout** | optional | The timeout for the request in seconds. | numeric | |
 **verify_ssl** | required | Verify the server certificate. Asset-level verification still applies. | boolean | |
 
@@ -815,7 +825,6 @@ action_result.data.\*.user_name | string | `user name` `email` | |
 action_result.data.\*.group_name | string | | |
 action_result.data.\*.user_id | string | `okta user id` | |
 action_result.data.\*.group_id | string | `okta group id` | |
-action_result.data.\*.status | string | | success failed |
 action_result.summary.group_id | string | | 00gw7z0fzcJdhfDSb0h7 |
 action_result.summary.group_name | string | | test_group |
 action_result.summary.user_id | string | | 00u149z08g1Ln68zy0h8 |
@@ -947,6 +956,20 @@ action_result.status | string | | success failure |
 action_result.message | string | | |
 action_result.parameter.id | string | `okta user id` | |
 action_result.parameter.new_password | string | | |
+action_result.data.\*.id | string | `okta user id` | 00uaa8hodkEIHTO1s0h7 |
+action_result.data.\*.profile.firstName | string | | First Name |
+action_result.data.\*.profile.lastName | string | | Last Name |
+action_result.data.\*.profile.email | string | `email` | test@splunk.com |
+action_result.data.\*.profile.city | string | | Palo Alto |
+action_result.data.\*.profile.department | string | | Human Resources |
+action_result.data.\*.profile.displayName | string | | First Last |
+action_result.data.\*.profile.login | string | `user name` | test@splunk.com |
+action_result.data.\*.profile.middleName | string | | Middle |
+action_result.data.\*.profile.mobilePhone | string | | |
+action_result.data.\*.profile.nickName | string | | |
+action_result.data.\*.profile.secondEmail | string | `email` | test@splunk.com |
+action_result.data.\*.profile.streetAddress | string | | 123 Anystreet |
+action_result.data.\*.profile.title | string | | Software Engineer |
 action_result.data.\*.\_links.activate.href | string | | https://your-org.okta.com/api/v1/users/00uvgl84d0wO31Lr60h7/lifecycle/activate |
 action_result.data.\*.\_links.activate.method | string | | POST |
 action_result.data.\*.\_links.changePassword.href | string | `url` | https://your-org.okta.com/api/v1/users/00uaa8hodkEIHTO1s0h7/credentials/change_password |
@@ -976,23 +999,9 @@ action_result.data.\*.credentials.emails.\*.value | string | `email` | test@splu
 action_result.data.\*.credentials.provider.name | string | | OKTA |
 action_result.data.\*.credentials.provider.type | string | | OKTA |
 action_result.data.\*.credentials.recovery_question.question | string | | What is the name of your first stuffed animal? |
-action_result.data.\*.id | string | `okta user id` | 00uaa8hodkEIHTO1s0h7 |
 action_result.data.\*.lastLogin | string | | 2018-10-01T07:17:10.000Z |
 action_result.data.\*.lastUpdated | string | | 2018-10-09T08:58:22.000Z |
 action_result.data.\*.passwordChanged | string | | 2018-10-09T08:58:22.000Z |
-action_result.data.\*.profile.city | string | | Palo Alto |
-action_result.data.\*.profile.department | string | | Human Resources |
-action_result.data.\*.profile.displayName | string | | First Last |
-action_result.data.\*.profile.email | string | `email` | test@splunk.com |
-action_result.data.\*.profile.firstName | string | | First Name |
-action_result.data.\*.profile.lastName | string | | Last Name |
-action_result.data.\*.profile.login | string | `user name` | test@splunk.com |
-action_result.data.\*.profile.middleName | string | | Middle |
-action_result.data.\*.profile.mobilePhone | string | | |
-action_result.data.\*.profile.nickName | string | | |
-action_result.data.\*.profile.secondEmail | string | `email` | test@splunk.com |
-action_result.data.\*.profile.streetAddress | string | | 123 Anystreet |
-action_result.data.\*.profile.title | string | | Software Engineer |
 action_result.data.\*.status | string | | ACTIVE SUSPENDED |
 action_result.data.\*.statusChanged | string | | 2018-10-09T08:58:22.000Z |
 action_result.data.\*.type.id | string | | otyaa8hod6wG1QvhR0h7 |

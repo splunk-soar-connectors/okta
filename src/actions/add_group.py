@@ -12,13 +12,12 @@
 # and limitations under the License.
 
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionOutput
+from soar_sdk.action_results import ActionOutput, ActionResult, OutputField, PermissiveActionOutput
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import OktaError
-from ..views import display_add_group
-from .results import retain_failure_parameters
+from .results import result_column, retain_failure_parameters
 
 
 class AddGroupParams(Params):
@@ -50,31 +49,32 @@ class AddGroupLinksOutput(ActionOutput):
 
 
 class AddGroupProfileOutput(ActionOutput):
-    description: str | None = OutputField(example_values=["This is my test group from an action"])
-    name: str | None = OutputField(example_values=["Test Group"])
+    name: str | None = OutputField(example_values=["Test Group"], column_name="Name")
+    description: str | None = OutputField(example_values=["This is my test group from an action"], column_name="Description")
 
 
 class AddGroupOutput(PermissiveActionOutput):
+    id: str | None = OutputField(cef_types=["okta group id"], example_values=["00gesvnn7wvqbyKSY0h7"], column_name="ID")
+    profile: AddGroupProfileOutput | None = None
+    type: str | None = OutputField(example_values=["OKTA_GROUP"], column_name="Type")
     links: AddGroupLinksOutput | None = OutputField(alias="_links")
     created: str | None = OutputField(example_values=["2018-04-23T17:48:55.000Z"])
-    id: str | None = OutputField(cef_types=["okta group id"], example_values=["00gesvnn7wvqbyKSY0h7"])
     lastMembershipUpdated: str | None = OutputField(example_values=["2018-04-23T17:48:55.000Z"])
     lastUpdated: str | None = OutputField(example_values=["2018-04-23T17:48:55.000Z"])
-    objectClass: str | None = OutputField(example_values=["okta:user_group"])
-    profile: AddGroupProfileOutput | None = None
-    type: str | None = OutputField(example_values=["OKTA_GROUP"])
+    objectClass: list[str] | None = OutputField(example_values=["okta:user_group"])
 
 
 class AddGroupSummary(ActionOutput):
     group_id: str | None = OutputField(cef_types=["okta group id"], example_values=["00gesvtfjhpW2IyC00h7"])
 
 
+@result_column("message", "Message")
 @app.action(
     description="Add a group",
     action_type="generic",
     read_only=False,
     verbose="One of the following roles is required to run this action:<ul><li>SUPER_ADMIN</li><li>ORG_ADMIN</li></ul>",
-    view_handler=display_add_group,
+    render_as="table",
     summary_type=AddGroupSummary,
 )
 @retain_failure_parameters
@@ -86,8 +86,7 @@ def add_group(params: AddGroupParams, soar: SOARClient[AddGroupSummary], asset: 
         except OktaError as exc:
             if "An object with this field already exists in the current organization" not in str(exc):
                 raise
-            soar.set_message("Group already added to organization")
-            return []
+            return ActionResult(True, "Group already added to organization", params.model_dump())
     soar.set_summary(AddGroupSummary(group_id=row.get("id")))
     soar.set_message("Group has been added successfully")
     return [AddGroupOutput(**row)]

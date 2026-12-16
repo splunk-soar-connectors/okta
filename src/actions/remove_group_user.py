@@ -16,7 +16,7 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
-from .results import retain_failure_parameters
+from .results import result_column, retain_failure_parameters
 from .user_management import update_membership
 
 
@@ -30,7 +30,6 @@ class RemoveGroupUserOutput(PermissiveActionOutput):
     group_name: str | None = OutputField(column_name="Group Name")
     user_id: str | None = OutputField(cef_types=["okta user id"], column_name="User ID")
     group_id: str | None = OutputField(cef_types=["okta group id"], column_name="Group ID")
-    status: str | None = OutputField(example_values=["success", "failed"], column_name="Status")
 
 
 class RemoveGroupUserSummary(ActionOutput):
@@ -40,6 +39,7 @@ class RemoveGroupUserSummary(ActionOutput):
     user_name: str | None = OutputField(example_values=["john.doe@email.com"])
 
 
+@result_column("status", "Status")
 @app.action(
     description="Remove a user from a group",
     action_type="generic",
@@ -54,4 +54,4 @@ def remove_group_user(params: RemoveGroupUserParams, soar: SOARClient[RemoveGrou
         row, membership = update_membership(client, params.group_id, params.user_id, "DELETE")
     soar.set_summary(RemoveGroupUserSummary(**membership))
     soar.set_message(f"Removed user '{membership['user_name']}' ({params.user_id}) from group '{membership['group_name']}' ({params.group_id})")
-    return RemoveGroupUserOutput(**(row | {"status": "success"}))
+    return RemoveGroupUserOutput(**row)

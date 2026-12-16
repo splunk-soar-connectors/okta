@@ -16,7 +16,7 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
-from ..client import object_rows, path_id
+from ..client import path_id
 from .results import retain_failure_parameters
 
 
@@ -75,7 +75,7 @@ class GetUserGroupsSummary(ActionOutput):
 @retain_failure_parameters
 def get_user_groups(params: GetUserGroupsParams, soar: SOARClient[GetUserGroupsSummary], asset: Asset) -> list[GetUserGroupsOutput]:
     with connect(asset) as client:
-        rows = object_rows(client.get_json(f"/users/{path_id(params.user_id)}/groups"))
+        rows = client.paginate(f"/users/{path_id(params.user_id)}/groups")
     soar.set_summary(GetUserGroupsSummary(total_groups=len(rows)))
     soar.set_message(f"Total groups: {len(rows)}")
     return [GetUserGroupsOutput(**row) for row in rows]

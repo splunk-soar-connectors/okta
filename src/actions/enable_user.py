@@ -11,12 +11,12 @@
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
 
-from soar_sdk.action_results import ActionOutput, ActionResult, OutputField
+from soar_sdk.action_results import ActionOutput, ActionResult
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import OktaError, path_id
-from .results import retain_failure_parameters
+from .results import result_column, retain_failure_parameters
 from .user_management import existing_status
 
 
@@ -30,9 +30,10 @@ class EnableUserOutput(ActionOutput):
 
 class EnableUserSummary(ActionOutput):
     user_status: str | None = None
-    message: str | None = OutputField(column_name="Message")
+    message: str | None = None
 
 
+@result_column("message", "Message")
 @app.action(
     description="Enables the specified user",
     action_type="correct",

@@ -11,12 +11,12 @@
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
 
-from soar_sdk.action_results import ActionOutput, ActionResult, OutputField
+from soar_sdk.action_results import ActionOutput, ActionResult
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import OktaError, path_id
-from .results import retain_failure_parameters
+from .results import result_column, retain_failure_parameters
 from .user_management import existing_status
 
 
@@ -30,9 +30,10 @@ class DisableUserOutput(ActionOutput):
 
 class DisableUserSummary(ActionOutput):
     user_status: str | None = None
-    message: str | None = OutputField(column_name="Message")
+    message: str | None = None
 
 
+@result_column("message", "Message")
 @app.action(
     description="Disables the specified user",
     action_type="contain",
@@ -45,29 +46,23 @@ class DisableUserSummary(ActionOutput):
 @retain_failure_parameters
 def disable_user(params: DisableUserParams, asset: Asset):
     user_path = f"/users/{path_id(params.id)}"
-    result = None
-    row = None
     with connect(asset) as client:
         try:
             row = client.get_object(f"{user_path}/lifecycle/suspend", method="POST")
         except OktaError as exc:
             if "Cannot suspend a user that is not active" not in str(exc):
                 raise
-            result = existing_status(client, params, user_path, disable=True)
-            if not result.get_status() or result.get_summary().get("user_status") == "DEPROVISIONED":
-                return result
+            return existing_status(client, params, user_path, disable=True)
 
         try:
             client.get_json(f"{user_path}/sessions", method="DELETE", params={"oauthTokens": True})
         except OktaError as exc:
-            raise OktaError("User was suspended, but existing sessions or OAuth tokens could not be revoked") from exc
-
-    if result is not None:
-        return result
+            raise OktaError(
+                "User was suspended, but existing sessions or OAuth tokens could not be revoked. Run Clear User Sessions to retry revocation."
+            ) from exc
 
     message = "Successfully disabled the user"
     result = ActionResult(True, message, params.model_dump())
-    if row is not None:
-        result.add_data(row)
+    result.add_data(row)
     result.set_summary({"message": message})
     return result

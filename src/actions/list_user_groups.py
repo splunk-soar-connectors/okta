@@ -17,7 +17,6 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import result_limit
-from ..views import display_list_user_groups
 from .results import retain_failure_parameters
 
 
@@ -56,12 +55,12 @@ class ListUserGroupsLinksOutput(ActionOutput):
 
 
 class ListUserGroupsProfileOutput(ActionOutput):
-    description: str | None = OutputField(example_values=["All users in your organization"])
+    name: str | None = OutputField(example_values=["Everyone"], column_name="Name")
+    description: str | None = OutputField(example_values=["All users in your organization"], column_name="Description")
     dn: str | None = OutputField(example_values=["CN=test,CN=Users,DC=corp,DC=contoso,DC=com"])
     externalId: str | None = OutputField(example_values=["LJyUsvmUbEym1qdAPg8usg=="])
     groupScope: str | None = OutputField(example_values=["Universal"])
     groupType: str | None = OutputField(example_values=["Distribution"])
-    name: str | None = OutputField(example_values=["Everyone"])
     objectSid: str | None = OutputField(example_values=["S-1-5-21-3790544232-372029393-2474287633-1631"])
     samAccountName: str | None = OutputField(example_values=["test"])
     windowsDomainQualifiedName: str | None = OutputField(example_values=["CORP\\test"])
@@ -72,15 +71,15 @@ class ListUserGroupsSourceOutput(ActionOutput):
 
 
 class ListUserGroupsOutput(PermissiveActionOutput):
+    id: str | None = OutputField(cef_types=["okta group id"], example_values=["00gaa8hocsNAbvEyn0h7"], column_name="ID")
+    profile: ListUserGroupsProfileOutput | None = None
+    type: str | None = OutputField(example_values=["BUILT_IN"], column_name="Type")
     links: ListUserGroupsLinksOutput | None = OutputField(alias="_links")
     created: str | None = OutputField(example_values=["2017-04-26T01:37:27.000Z"])
-    id: str | None = OutputField(cef_types=["okta group id"], example_values=["00gaa8hocsNAbvEyn0h7"])
     lastMembershipUpdated: str | None = OutputField(example_values=["2017-09-07T21:27:50.000Z"])
     lastUpdated: str | None = OutputField(example_values=["2017-04-26T01:37:27.000Z"])
-    objectClass: str | None = OutputField(example_values=["okta:user_group"])
-    profile: ListUserGroupsProfileOutput | None = None
+    objectClass: list[str] | None = OutputField(example_values=["okta:user_group"])
     source: ListUserGroupsSourceOutput | None = None
-    type: str | None = OutputField(example_values=["BUILT_IN"])
 
 
 class ListUserGroupsSummary(ActionOutput):
@@ -92,7 +91,7 @@ class ListUserGroupsSummary(ActionOutput):
     action_type="investigate",
     read_only=True,
     verbose="Limit parameter is used to provide total number of user groups to be fetched. Please provide a valid positive integer value for limit. Use the <strong>query</strong> parameter for a simple lookup of groups by name, for example when creating a people picker. The value of <strong>query</strong> is matched against <strong>name</strong>. <br />Use the <strong>filter</strong> parameter to filter on the following properties:<ul><li>type</li><li>lastMembershipUpdated</li><li>id</li><li>lastUpdated</li></ul><br>One of the following roles is required to run this action:<ul><li>SUPER_ADMIN</li><li>ORG_ADMIN</li><li>APP_ADMIN</li><li>USER_ADMIN</li><li>HELP_DESK_ADMIN</li><li>GROUP_MEMBERSHIP_ADMIN</li><li>READ_ONLY_ADMIN</li><li>API_ACCESS_MANAGEMENT_ADMIN</li><li>MOBILE_ADMIN</li></ul>",
-    view_handler=display_list_user_groups,
+    render_as="table",
     summary_type=ListUserGroupsSummary,
 )
 @retain_failure_parameters

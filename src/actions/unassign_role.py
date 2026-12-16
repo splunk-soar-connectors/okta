@@ -11,12 +11,12 @@
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
 
-from soar_sdk.action_results import ActionOutput, ActionResult, OutputField
+from soar_sdk.action_results import ActionOutput, ActionResult
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import OktaError, path_id
-from .results import retain_failure_parameters
+from .results import result_column, retain_failure_parameters
 
 
 class UnassignRoleParams(Params):
@@ -29,9 +29,10 @@ class UnassignRoleOutput(ActionOutput):
 
 
 class UnassignRoleSummary(ActionOutput):
-    message: str | None = OutputField(column_name="Message")
+    message: str | None = None
 
 
+@result_column("message", "Message")
 @app.action(
     description="Unassign a role to a user",
     action_type="generic",

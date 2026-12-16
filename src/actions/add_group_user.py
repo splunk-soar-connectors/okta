@@ -16,7 +16,7 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
-from .results import retain_failure_parameters
+from .results import result_column, retain_failure_parameters
 from .user_management import update_membership
 
 
@@ -30,7 +30,6 @@ class AddGroupUserOutput(PermissiveActionOutput):
     group_name: str | None = OutputField(column_name="Group Name")
     user_id: str | None = OutputField(cef_types=["okta user id"], column_name="User ID")
     group_id: str | None = OutputField(cef_types=["okta group id"], column_name="Group ID")
-    status: str | None = OutputField(example_values=["success", "failed"], column_name="Status")
 
 
 class AddGroupUserSummary(ActionOutput):
@@ -40,6 +39,7 @@ class AddGroupUserSummary(ActionOutput):
     user_name: str | None = OutputField(example_values=["john.doe@email.com"])
 
 
+@result_column("status", "Status")
 @app.action(
     description="Add a user to an Okta group",
     action_type="generic",
@@ -54,4 +54,4 @@ def add_group_user(params: AddGroupUserParams, soar: SOARClient[AddGroupUserSumm
         row, membership = update_membership(client, params.group_id, params.user_id, "PUT")
     soar.set_summary(AddGroupUserSummary(**membership))
     soar.set_message(f"Added user '{membership['user_name']}' ({params.user_id}) to group '{membership['group_name']}' ({params.group_id})")
-    return AddGroupUserOutput(**(row | {"status": "success"}))
+    return AddGroupUserOutput(**row)

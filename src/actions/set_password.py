@@ -17,7 +17,6 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import path_id
-from ..views import display_set_password
 from .results import retain_failure_parameters
 
 
@@ -136,12 +135,12 @@ class SetPasswordCredentialsOutput(ActionOutput):
 
 
 class SetPasswordProfileOutput(ActionOutput):
+    firstName: str | None = OutputField(example_values=["First Name"], column_name="First Name")
+    lastName: str | None = OutputField(example_values=["Last Name"], column_name="Last Name")
+    email: str | None = OutputField(cef_types=["email"], example_values=["test@splunk.com"], column_name="Email")
     city: str | None = OutputField(example_values=["Palo Alto"])
     department: str | None = OutputField(example_values=["Human Resources"])
     displayName: str | None = OutputField(example_values=["First Last"])
-    email: str | None = OutputField(cef_types=["email"], example_values=["test@splunk.com"])
-    firstName: str | None = OutputField(example_values=["First Name"])
-    lastName: str | None = OutputField(example_values=["Last Name"])
     login: str | None = OutputField(cef_types=["user name"], example_values=["test@splunk.com"])
     middleName: str | None = OutputField(example_values=["Middle"])
     mobilePhone: str | None = None
@@ -156,15 +155,15 @@ class SetPasswordTypeOutput(ActionOutput):
 
 
 class SetPasswordOutput(PermissiveActionOutput):
+    id: str | None = OutputField(cef_types=["okta user id"], example_values=["00uaa8hodkEIHTO1s0h7"], column_name="ID")
+    profile: SetPasswordProfileOutput | None = None
     links: SetPasswordLinksOutput | None = OutputField(alias="_links")
     activated: str | None = OutputField(example_values=["2018-09-27T10:27:52.000Z"])
     created: str | None = OutputField(example_values=["2017-04-26T01:37:30.000Z"])
     credentials: SetPasswordCredentialsOutput | None = None
-    id: str | None = OutputField(cef_types=["okta user id"], example_values=["00uaa8hodkEIHTO1s0h7"])
     lastLogin: str | None = OutputField(example_values=["2018-10-01T07:17:10.000Z"])
     lastUpdated: str | None = OutputField(example_values=["2018-10-09T08:58:22.000Z"])
     passwordChanged: str | None = OutputField(example_values=["2018-10-09T08:58:22.000Z"])
-    profile: SetPasswordProfileOutput | None = None
     status: str | None = OutputField(example_values=["ACTIVE", "SUSPENDED"])
     statusChanged: str | None = OutputField(example_values=["2018-10-09T08:58:22.000Z"])
     type: SetPasswordTypeOutput | None = None
@@ -175,7 +174,7 @@ class SetPasswordOutput(PermissiveActionOutput):
     action_type="contain",
     read_only=False,
     verbose="One of the following roles is required to run this action:<ul><li>SUPER_ADMIN</li><li>ORG_ADMIN</li><li>USER_ADMIN</li></ul>",
-    view_handler=display_set_password,
+    render_as="table",
 )
 @retain_failure_parameters
 def set_password(params: SetPasswordParams, soar: SOARClient, asset: Asset) -> SetPasswordOutput:

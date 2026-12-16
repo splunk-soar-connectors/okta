@@ -29,6 +29,9 @@ class OktaRequestParams(MakeRequestParams):
     http_method: str = Param(description="The HTTP method to use.", required=True, value_list=list(HTTP_METHODS))
     endpoint: str = Param(description="Relative Okta Management API path, such as /api/v1/users.", required=True)
     headers: str | None = Param(description="JSON object with Accept, Content-Type, If-Match, If-None-Match or Prefer header values.")
+    body: str | None = Param(
+        description='Request body sent as provided. For JSON, use double-quoted keys and strings, such as {"key": "value"}.'
+    )
     verify_ssl: bool = Param(description="Verify the server certificate. Asset-level verification still applies.", default=True)
 
 

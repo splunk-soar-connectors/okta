@@ -11,12 +11,12 @@
 # either express or implied. See the License for the specific language governing permissions
 # and limitations under the License.
 
-from soar_sdk.action_results import ActionOutput, ActionResult, OutputField
+from soar_sdk.action_results import ActionOutput, ActionResult
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import path_id
-from .results import retain_failure_parameters
+from .results import result_column, retain_failure_parameters
 
 
 class ClearUserSessionsParams(Params):
@@ -30,11 +30,12 @@ class ClearUserSessionsOutput(ActionOutput):
 
 
 class ClearUserSessionsSummary(ActionOutput):
-    message: str | None = OutputField(column_name="Message")
+    message: str | None = None
 
 
+@result_column("message", "Message")
 @app.action(
-    description="Clears the specified user's sessions",
+    description="Clears the specified user's sessions and revokes associated OAuth and OpenID Connect tokens",
     action_type="contain",
     read_only=False,
     verbose="One of the following roles is required to run this action:<ul><li>SUPER_ADMIN</li><li>ORG_ADMIN</li><li>USER_ADMIN</li>clear user sessions</ul>",
@@ -45,7 +46,7 @@ class ClearUserSessionsSummary(ActionOutput):
 @retain_failure_parameters
 def clear_user_sessions(params: ClearUserSessionsParams, asset: Asset):
     with connect(asset) as client:
-        row = client.get_object(f"/users/{path_id(params.id)}/sessions", method="DELETE")
+        row = client.get_object(f"/users/{path_id(params.id)}/sessions", method="DELETE", params={"oauthTokens": True})
     message = "Successfully cleared user sessions"
     result = ActionResult(True, message, params.model_dump())
     result.add_data(row)

@@ -17,7 +17,6 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import object_rows, path_id
-from ..views import display_get_user
 from .results import retain_failure_parameters
 
 
@@ -149,19 +148,19 @@ class GetUserCredentialsOutput(ActionOutput):
 
 
 class GetUserProfileOutput(ActionOutput):
+    displayName: str | None = OutputField(example_values=["First Last"], column_name="Display Name")
+    title: str | None = OutputField(example_values=["Software Engineer"], column_name="Title")
+    firstName: str | None = OutputField(example_values=["First"], column_name="First Name")
+    lastName: str | None = OutputField(example_values=["Last"], column_name="Last Name")
+    email: str | None = OutputField(cef_types=["email"], example_values=["test@splunk.com"], column_name="Email")
     city: str | None = OutputField(example_values=["Palo Alto"])
     department: str | None = OutputField(example_values=["Human Resources"])
-    displayName: str | None = OutputField(example_values=["First Last"])
-    email: str | None = OutputField(cef_types=["email"], example_values=["test@splunk.com"])
-    firstName: str | None = OutputField(example_values=["First"])
-    lastName: str | None = OutputField(example_values=["Last"])
     login: str | None = OutputField(cef_types=["user name"], example_values=["test@splunk.com"])
     middleName: str | None = OutputField(example_values=["Middle"])
     mobilePhone: str | None = None
     nickName: str | None = None
     secondEmail: str | None = OutputField(cef_types=["email"], example_values=["test@splunk.com"])
     streetAddress: str | None = OutputField(example_values=["123 Anystreet"])
-    title: str | None = OutputField(example_values=["Software Engineer"])
 
 
 class GetUserTypeOutput(ActionOutput):
@@ -169,16 +168,16 @@ class GetUserTypeOutput(ActionOutput):
 
 
 class GetUserOutput(PermissiveActionOutput):
+    status: str | None = OutputField(example_values=["ACTIVE", "PROVISIONED", "STAGED"], column_name="Status")
+    profile: GetUserProfileOutput | None = None
+    id: str | None = OutputField(cef_types=["okta user id"], example_values=["00ugfn1pbgCsesAga0h7"], column_name="ID")
     links: GetUserLinksOutput | None = OutputField(alias="_links")
     activated: str | None = OutputField(example_values=["2018-05-25T21:01:55.000Z"])
     created: str | None = OutputField(example_values=["2018-10-01T07:20:36.000Z"])
     credentials: GetUserCredentialsOutput | None = None
-    id: str | None = OutputField(cef_types=["okta user id"], example_values=["00ugfn1pbgCsesAga0h7"])
     lastLogin: str | None = OutputField(example_values=["2018-10-09T00:20:11.000Z"])
     lastUpdated: str | None = OutputField(example_values=["2018-10-01T07:20:36.000Z"])
     passwordChanged: str | None = OutputField(example_values=["2018-10-09T00:20:11.000Z"])
-    profile: GetUserProfileOutput | None = None
-    status: str | None = OutputField(example_values=["ACTIVE", "PROVISIONED", "STAGED"])
     statusChanged: str | None = OutputField(example_values=["2018-09-27T10:27:52.000Z"])
     type: GetUserTypeOutput | None = None
 
@@ -188,7 +187,7 @@ class GetUserOutput(PermissiveActionOutput):
     action_type="investigate",
     read_only=True,
     verbose="One of the following roles is required to run this action:<ul><li>SUPER_ADMIN</li><li>ORG_ADMIN</li><li>APP_ADMIN</li><li>USER_ADMIN</li><li>HELP_DESK_ADMIN</li><li>GROUP_MEMBERSHIP_ADMIN</li><li>READ_ONLY_ADMIN</li><li>API_ACCESS_MANAGEMENT_ADMIN</li></ul>",
-    view_handler=display_get_user,
+    render_as="table",
 )
 @retain_failure_parameters
 def get_user(params: GetUserParams, soar: SOARClient, asset: Asset) -> list[GetUserOutput]:

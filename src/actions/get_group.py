@@ -17,7 +17,6 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import object_rows, path_id
-from ..views import display_get_group
 from .results import retain_failure_parameters
 
 
@@ -54,12 +53,12 @@ class GetGroupLinksOutput(ActionOutput):
 
 
 class GetGroupProfileOutput(ActionOutput):
-    description: str | None = OutputField(example_values=["All users in your organization", "West Coast Users"])
+    name: str | None = OutputField(example_values=["Everyone", "West Coast Users"], column_name="Name")
+    description: str | None = OutputField(example_values=["All users in your organization", "West Coast Users"], column_name="Description")
     dn: str | None = OutputField(example_values=["CN=Allowed RODC Password Replication Group,CN=Users,DC=corp,DC=contoso,DC=com"])
     externalId: str | None = OutputField(example_values=["ytek0Im3QUKSXkLUVICyig=="])
     groupScope: str | None = OutputField(example_values=["Domain Local"])
     groupType: str | None = OutputField(example_values=["Security"])
-    name: str | None = OutputField(example_values=["Everyone", "West Coast Users"])
     objectSid: str | None = OutputField(example_values=["S-1-5-21-3790544232-372029393-2474287633-571"])
     samAccountName: str | None = OutputField(example_values=["Allowed RODC Password Replication Group"])
     windowsDomainQualifiedName: str | None = OutputField(example_values=["CORP\\Allowed RODC Password Replication Group"])
@@ -70,15 +69,15 @@ class GetGroupSourceOutput(ActionOutput):
 
 
 class GetGroupOutput(PermissiveActionOutput):
+    profile: GetGroupProfileOutput | None = None
+    type: str | None = OutputField(example_values=["BUILT_IN", "OKTA_GROUP"], column_name="Type")
+    id: str | None = OutputField(cef_types=["okta group id"], example_values=["00gesha2ooDwDRfRI0h7"], column_name="ID")
     links: GetGroupLinksOutput | None = OutputField(alias="_links")
     created: str | None = OutputField(example_values=["2018-04-22T02:45:22.000Z"])
-    id: str | None = OutputField(cef_types=["okta group id"], example_values=["00gesha2ooDwDRfRI0h7"])
     lastMembershipUpdated: str | None = OutputField(example_values=["2018-04-22T02:45:22.000Z"])
     lastUpdated: str | None = OutputField(example_values=["2018-04-22T02:45:22.000Z"])
-    objectClass: str | None = OutputField(example_values=["okta:user_group"])
-    profile: GetGroupProfileOutput | None = None
+    objectClass: list[str] | None = OutputField(example_values=["okta:user_group"])
     source: GetGroupSourceOutput | None = None
-    type: str | None = OutputField(example_values=["BUILT_IN", "OKTA_GROUP"])
 
 
 @app.action(
@@ -86,7 +85,7 @@ class GetGroupOutput(PermissiveActionOutput):
     action_type="investigate",
     read_only=True,
     verbose="One of the following roles is required to run this action:<ul><li>SUPER_ADMIN</li><li>ORG_ADMIN</li><li>APP_ADMIN</li><li>USER_ADMIN</li><li>HELP_DESK_ADMIN</li><li>GROUP_MEMBERSHIP_ADMIN</li><li>READ_ONLY_ADMIN</li><li>API_ACCESS_MANAGEMENT_ADMIN</li></ul>",
-    view_handler=display_get_group,
+    render_as="table",
 )
 @retain_failure_parameters
 def get_group(params: GetGroupParams, soar: SOARClient, asset: Asset) -> list[GetGroupOutput]:
