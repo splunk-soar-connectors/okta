@@ -1,7 +1,32 @@
+[project]
+name = "okta"
+version = "3.0.0"
+description = "This app supports various identity management actions on Okta"
+license = "Apache-2.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "httpx2>=2.0,<3",
+    "splunk-soar-sdk==10.1.1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.4,<10"]
+
+[tool.soar.app]
+main_module = "src.app:app"
+
+[tool.uv]
+environments = [
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "sys_platform == 'linux' and platform_machine == 'aarch64'",
+    "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+
 # Ruff linting
 [tool.ruff]
 line-length = 145
-target-version = "py39"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = [ # Auto-fixable rules only
