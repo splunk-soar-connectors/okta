@@ -17,7 +17,6 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import RESULT_LIMIT_DESCRIPTION, result_limit
-from .results import retain_failure_parameters
 
 
 class ListUsersParams(Params):
@@ -104,7 +103,6 @@ class ListUsersSummary(ActionOutput):
     render_as="table",
     summary_type=ListUsersSummary,
 )
-@retain_failure_parameters
 def list_users(params: ListUsersParams, soar: SOARClient[ListUsersSummary], asset: Asset) -> list[ListUsersOutput]:
     limit = result_limit(params.limit)
     with connect(asset) as client:

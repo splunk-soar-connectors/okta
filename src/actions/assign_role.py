@@ -17,7 +17,6 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import OktaError, path_id, validate_choice
-from .results import retain_failure_parameters
 
 
 ROLE_TYPES = (
@@ -69,7 +68,6 @@ class AssignRoleOutput(PermissiveActionOutput):
     verbose="One of the following roles is required to run this action:<ul><li>SUPER_ADMIN</li></ul>",
     render_as="table",
 )
-@retain_failure_parameters
 def assign_role(params: AssignRoleParams, soar: SOARClient, asset: Asset) -> list[AssignRoleOutput]:
     validate_choice(params.type, ROLE_TYPES, "type")
     with connect(asset) as client:

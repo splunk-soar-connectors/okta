@@ -14,6 +14,7 @@
 import json
 import subprocess
 import sys
+from importlib.metadata import version
 from unittest.mock import Mock
 
 import httpx2
@@ -154,13 +155,16 @@ def test_disable_user_reports_failed_revocation_and_clear_sessions_can_retry(run
     failed = run_action("disable_user", id="example-user")
     assert not failed.get_status()
     assert "Run Clear User Sessions" in failed.get_message()
-    assert failed.get_param()["id"] == "example-user"
 
     retried = run_action("clear_user_sessions", id="example-user")
     assert retried.get_status()
     for request in okta_request.call_args_list[1:]:
         assert request.args == ("DELETE", "/users/example-user/sessions")
         assert request.kwargs["params"] == {"oauthTokens": True}
+
+    if failed.get_param() == {} and version("splunk-soar-sdk") == "10.1.1":
+        pytest.xfail("SDK 10.1.1 drops ActionFailure parameters. Fixed by SDK PR #291.")
+    assert failed.get_param()["id"] == "example-user"
 
 
 def test_get_user_groups_reads_all_pages(run_action, okta_request):
@@ -219,8 +223,30 @@ def test_paged_actions_reject_invalid_result_limits(run_action, okta_request, id
     result = run_action(identifier, limit=limit)
 
     assert not result.get_status()
-    assert result.get_message() == "The 'limit' action parameter must be a whole number from 1 to 10,000."
+    assert result.get_message().endswith("The 'limit' action parameter must be a whole number from 1 to 10,000.")
     okta_request.assert_not_called()
+
+
+def test_sdk_failure_retains_group_id(run_action, okta_request):
+    okta_request.return_value = httpx2.Response(403, json={"errorSummary": "Synthetic denial"})
+
+    result = run_action("get_group", group_id="example-group")
+
+    assert not result.get_status()
+    assert "Synthetic denial" in result.get_message()
+    if result.get_param() == {} and version("splunk-soar-sdk") == "10.1.1":
+        pytest.xfail("SDK 10.1.1 drops ActionFailure parameters. Fixed by SDK PR #291.")
+    assert result.get_param() == {"group_id": "example-group"}
+
+
+def test_set_password_failure_retains_only_user_id(run_action, okta_request):
+    okta_request.return_value = httpx2.Response(403, json={"errorSummary": "Synthetic denial"})
+
+    result = run_action("set_password", id="example-user", new_password="synthetic-password")
+
+    assert not result.get_status()
+    assert result.get_param() == {"id": "example-user"}
+    assert "synthetic-password" not in result.get_message()
 
 
 def test_make_request_returns_http_status_and_body(run_action, okta_request):

@@ -17,7 +17,6 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import path_id
-from .results import retain_failure_parameters
 
 
 class ListRolesParams(Params):
@@ -104,7 +103,6 @@ class ListRolesSummary(ActionOutput):
     render_as="table",
     summary_type=ListRolesSummary,
 )
-@retain_failure_parameters
 def list_roles(params: ListRolesParams, soar: SOARClient[ListRolesSummary], asset: Asset) -> list[ListRolesOutput]:
     with connect(asset) as client:
         rows = client.paginate(f"/users/{path_id(params.user_id)}/roles")

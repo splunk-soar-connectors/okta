@@ -16,7 +16,7 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import path_id
-from .results import result_column, retain_failure_parameters
+from .results import result_column
 
 
 class ClearUserSessionsParams(Params):
@@ -43,7 +43,6 @@ class ClearUserSessionsSummary(ActionOutput):
     summary_type=ClearUserSessionsSummary,
     output_class=ClearUserSessionsOutput,
 )
-@retain_failure_parameters
 def clear_user_sessions(params: ClearUserSessionsParams, asset: Asset):
     with connect(asset) as client:
         row = client.get_object(f"/users/{path_id(params.id)}/sessions", method="DELETE", params={"oauthTokens": True})

@@ -18,7 +18,6 @@ from soar_sdk.params import Param, Params
 from ..app import Asset, app, connect
 from ..client import RESULT_LIMIT_DESCRIPTION, redact_idp_credentials, result_limit, validate_choice
 from ..views import display_identity_providers
-from .results import retain_failure_parameters
 
 
 PROVIDER_TYPES = ("SAML2", "FACEBOOK", "GOOGLE", "LINKEDIN", "MICROSOFT")
@@ -161,7 +160,6 @@ class ListProvidersSummary(ActionOutput):
     view_handler=display_identity_providers,
     summary_type=ListProvidersSummary,
 )
-@retain_failure_parameters
 def list_providers(params: ListProvidersParams, soar: SOARClient[ListProvidersSummary], asset: Asset) -> list[ListProvidersOutput]:
     if params.type:
         validate_choice(params.type, PROVIDER_TYPES, "type")

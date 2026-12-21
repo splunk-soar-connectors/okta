@@ -17,7 +17,6 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import object_rows, path_id
-from .results import retain_failure_parameters
 
 
 class GetGroupParams(Params):
@@ -87,7 +86,6 @@ class GetGroupOutput(PermissiveActionOutput):
     verbose="One of the following roles is required to run this action:<ul><li>SUPER_ADMIN</li><li>ORG_ADMIN</li><li>APP_ADMIN</li><li>USER_ADMIN</li><li>HELP_DESK_ADMIN</li><li>GROUP_MEMBERSHIP_ADMIN</li><li>READ_ONLY_ADMIN</li><li>API_ACCESS_MANAGEMENT_ADMIN</li></ul>",
     render_as="table",
 )
-@retain_failure_parameters
 def get_group(params: GetGroupParams, soar: SOARClient, asset: Asset) -> list[GetGroupOutput]:
     with connect(asset) as client:
         rows = object_rows(client.get_json(f"/groups/{path_id(params.group_id)}"), allow_object=True)

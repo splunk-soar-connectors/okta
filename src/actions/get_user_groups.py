@@ -17,7 +17,6 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import path_id
-from .results import retain_failure_parameters
 
 
 class GetUserGroupsParams(Params):
@@ -72,7 +71,6 @@ class GetUserGroupsSummary(ActionOutput):
     render_as="table",
     summary_type=GetUserGroupsSummary,
 )
-@retain_failure_parameters
 def get_user_groups(params: GetUserGroupsParams, soar: SOARClient[GetUserGroupsSummary], asset: Asset) -> list[GetUserGroupsOutput]:
     with connect(asset) as client:
         rows = client.paginate(f"/users/{path_id(params.user_id)}/groups")

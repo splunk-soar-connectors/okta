@@ -19,7 +19,6 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import OktaError, object_rows, path_id, resource_path, validate_choice
-from .results import retain_failure_parameters
 
 
 FACTOR_TYPES = ("push", "sms (not yet implemented)", "token:software:totp (not yet implemented)")
@@ -201,7 +200,6 @@ class SendPushNotificationSummary(PermissiveActionOutput):
     summary_type=SendPushNotificationSummary,
     output_class=SendPushNotificationOutput,
 )
-@retain_failure_parameters
 def send_push_notification(params: SendPushNotificationParams, asset: Asset):
     validate_choice(params.factortype, FACTOR_TYPES, "factortype")
     factor_type = params.factortype.removesuffix(" (not yet implemented)")

@@ -17,7 +17,6 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import path_id, validate_choice
-from .results import retain_failure_parameters
 
 
 RECEIVE_TYPES = ("Email", "UI")
@@ -47,7 +46,6 @@ class ResetPasswordOutput(PermissiveActionOutput):
     verbose="One of the following roles is required to run this action:<ul><li>SUPER_ADMIN</li><li>ORG_ADMIN</li><li>USER_ADMIN</li><li>HELP_DESK_ADMIN</li></ul>",
     render_as="table",
 )
-@retain_failure_parameters
 def reset_password(params: ResetPasswordParams, soar: SOARClient, asset: Asset) -> ResetPasswordOutput:
     validate_choice(params.receive_type, RECEIVE_TYPES, "receive_type")
     with connect(asset) as client:

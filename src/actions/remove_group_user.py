@@ -16,7 +16,7 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
-from .results import result_column, retain_failure_parameters
+from .results import result_column
 from .user_management import update_membership
 
 
@@ -48,7 +48,6 @@ class RemoveGroupUserSummary(ActionOutput):
     render_as="table",
     summary_type=RemoveGroupUserSummary,
 )
-@retain_failure_parameters
 def remove_group_user(params: RemoveGroupUserParams, soar: SOARClient[RemoveGroupUserSummary], asset: Asset) -> RemoveGroupUserOutput:
     with connect(asset) as client:
         row, membership = update_membership(client, params.group_id, params.user_id, "DELETE")

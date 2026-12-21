@@ -16,7 +16,7 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import OktaError, path_id
-from .results import result_column, retain_failure_parameters
+from .results import result_column
 
 
 class UnassignRoleParams(Params):
@@ -42,7 +42,6 @@ class UnassignRoleSummary(ActionOutput):
     summary_type=UnassignRoleSummary,
     output_class=UnassignRoleOutput,
 )
-@retain_failure_parameters
 def unassign_role(params: UnassignRoleParams, asset: Asset):
     user_path = f"/users/{path_id(params.user_id)}"
     with connect(asset) as client:

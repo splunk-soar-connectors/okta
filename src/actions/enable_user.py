@@ -16,7 +16,7 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import OktaError, path_id
-from .results import result_column, retain_failure_parameters
+from .results import result_column
 from .user_management import existing_status
 
 
@@ -43,7 +43,6 @@ class EnableUserSummary(ActionOutput):
     summary_type=EnableUserSummary,
     output_class=EnableUserOutput,
 )
-@retain_failure_parameters
 def enable_user(params: EnableUserParams, asset: Asset):
     user_path = f"/users/{path_id(params.id)}"
     with connect(asset) as client:

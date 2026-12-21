@@ -12,12 +12,12 @@
 # and limitations under the License.
 
 from soar_sdk.abstract import SOARClient
-from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionOutput
+from soar_sdk.action_results import ActionOutput, ActionResult, OutputField, PermissiveActionOutput
+from soar_sdk.exceptions import ActionFailure
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import path_id
-from .results import retain_failure_parameters
 
 
 class SetPasswordParams(Params):
@@ -175,11 +175,14 @@ class SetPasswordOutput(PermissiveActionOutput):
     read_only=False,
     verbose="One of the following roles is required to run this action:<ul><li>SUPER_ADMIN</li><li>ORG_ADMIN</li><li>USER_ADMIN</li></ul>",
     render_as="table",
+    output_class=SetPasswordOutput,
 )
-@retain_failure_parameters
-def set_password(params: SetPasswordParams, soar: SOARClient, asset: Asset) -> SetPasswordOutput:
+def set_password(params: SetPasswordParams, soar: SOARClient, asset: Asset):
     payload = {"credentials": {"password": {"value": params.new_password}}}
-    with connect(asset) as client:
-        row = client.get_object(f"/users/{path_id(params.id)}", method="POST", json=payload)
+    try:
+        with connect(asset) as client:
+            row = client.get_object(f"/users/{path_id(params.id)}", method="POST", json=payload)
+    except ActionFailure as exc:
+        return ActionResult(False, exc.message, {"id": params.id})
     soar.set_message("Successfully set user password")
     return SetPasswordOutput(**row)

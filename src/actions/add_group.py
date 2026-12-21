@@ -17,7 +17,7 @@ from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
 from ..client import OktaError
-from .results import result_column, retain_failure_parameters
+from .results import result_column
 
 
 class AddGroupParams(Params):
@@ -77,7 +77,6 @@ class AddGroupSummary(ActionOutput):
     render_as="table",
     summary_type=AddGroupSummary,
 )
-@retain_failure_parameters
 def add_group(params: AddGroupParams, soar: SOARClient[AddGroupSummary], asset: Asset) -> list[AddGroupOutput]:
     payload = {"profile": {"name": params.name, "description": params.description}}
     with connect(asset) as client:

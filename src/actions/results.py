@@ -11,30 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-from functools import wraps
-from inspect import signature
-
-from soar_sdk.action_results import ActionResult
-from soar_sdk.exceptions import ActionFailure
 from soar_sdk.meta.actions import ActionMeta
-from soar_sdk.params import Params
-
-
-def retain_failure_parameters(action):
-    """Keep input identifiers on failed results for downstream playbook branches."""
-    action_signature = signature(action)
-
-    @wraps(action)
-    def execute(params: Params, *args, **kwargs):
-        try:
-            return action(params, *args, **kwargs)
-        except ActionFailure as exc:
-            parameters = params.model_dump(exclude_unset=True, exclude={"new_password"})
-            return ActionResult(False, exc.message, parameters)
-
-    # The SDK inspects the registered function for its parameter and return models.
-    execute.__signature__ = action_signature
-    return execute
 
 
 class ResultColumnMeta(ActionMeta):
