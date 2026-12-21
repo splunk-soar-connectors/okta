@@ -16,14 +16,14 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
-from ..client import result_limit
+from ..client import RESULT_LIMIT_DESCRIPTION, result_limit
 from .results import retain_failure_parameters
 
 
 class ListUserGroupsParams(Params):
     query: str | None = Param(description="Find a group that matches name property", required=False)
     filter: str | None = Param(description="Filters groups with a supported expression for a subset of properties", required=False)
-    limit: float | None = Param(description="Specifies the number of results returned", required=False)
+    limit: float | None = Param(description=RESULT_LIMIT_DESCRIPTION, required=False)
 
 
 class ListUserGroupsLinksAppsOutput(ActionOutput):

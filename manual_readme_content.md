@@ -10,8 +10,8 @@ The pagination mechanism has been implemented for the investigative actions ment
 
 The pagination mechanism has been explained below.
 
-- Limit Parameter: This input parameter is used to limit the total number of items (a valid
-  positive integer) to be fetched in action results.
+List Users, List User Groups, and List Providers accept a `limit` from 1 to 10,000.
+Omit `limit` to fetch all matching results within the connector's pagination safeguards.
 
 **Examples**\
 Total items in the end system for reference in the below examples are 950 and internally, every page

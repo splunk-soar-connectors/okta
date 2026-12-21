@@ -20,8 +20,8 @@ The pagination mechanism has been implemented for the investigative actions ment
 
 The pagination mechanism has been explained below.
 
-- Limit Parameter: This input parameter is used to limit the total number of items (a valid
-  positive integer) to be fetched in action results.
+List Users, List User Groups, and List Providers accept a `limit` from 1 to 10,000.
+Omit `limit` to fetch all matching results within the connector's pagination safeguards.
 
 **Examples**\
 Total items in the end system for reference in the below examples are 950 and internally, every page
@@ -539,7 +539,7 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 --------- | -------- | ----------- | ---- | --------
 **query** | optional | Find the identity providers that matches name property | string | |
 **type** | optional | Filter IdPs by type | string | |
-**limit** | optional | Specifies the number of results returned | numeric | |
+**limit** | optional | Maximum number of results to return, from 1 to 10,000. | numeric | |
 
 #### Action Output
 
@@ -659,7 +659,7 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 --------- | -------- | ----------- | ---- | --------
 **query** | optional | Find a group that matches name property | string | |
 **filter** | optional | Filters groups with a supported expression for a subset of properties | string | |
-**limit** | optional | Specifies the number of results returned | numeric | |
+**limit** | optional | Maximum number of results to return, from 1 to 10,000. | numeric | |
 
 #### Action Output
 
@@ -712,7 +712,7 @@ PARAMETER | REQUIRED | DESCRIPTION | TYPE | CONTAINS
 **query** | optional | Find a user that matches firstName, lastName, and email properties | string | |
 **filter** | optional | Filters users with a supported expression for a subset of properties | string | |
 **search** | optional | Searches for users with a supported filtering expression for most properties | string | |
-**limit** | optional | Specifies the number of results returned | numeric | |
+**limit** | optional | Maximum number of results to return, from 1 to 10,000. | numeric | |
 
 #### Action Output
 

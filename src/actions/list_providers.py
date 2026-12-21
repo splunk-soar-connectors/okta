@@ -16,7 +16,7 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
-from ..client import redact_idp_credentials, result_limit, validate_choice
+from ..client import RESULT_LIMIT_DESCRIPTION, redact_idp_credentials, result_limit, validate_choice
 from ..views import display_identity_providers
 from .results import retain_failure_parameters
 
@@ -27,7 +27,7 @@ PROVIDER_TYPES = ("SAML2", "FACEBOOK", "GOOGLE", "LINKEDIN", "MICROSOFT")
 class ListProvidersParams(Params):
     query: str | None = Param(description="Find the identity providers that matches name property", required=False)
     type: str | None = Param(description="Filter IdPs by type", required=False, value_list=list(PROVIDER_TYPES))
-    limit: float | None = Param(description="Specifies the number of results returned", required=False)
+    limit: float | None = Param(description=RESULT_LIMIT_DESCRIPTION, required=False)
 
 
 class ListProvidersLinksAuthorizeHintsOutput(ActionOutput):

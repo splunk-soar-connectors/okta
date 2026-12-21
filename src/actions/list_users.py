@@ -16,7 +16,7 @@ from soar_sdk.action_results import ActionOutput, OutputField, PermissiveActionO
 from soar_sdk.params import Param, Params
 
 from ..app import Asset, app, connect
-from ..client import result_limit
+from ..client import RESULT_LIMIT_DESCRIPTION, result_limit
 from .results import retain_failure_parameters
 
 
@@ -24,7 +24,7 @@ class ListUsersParams(Params):
     query: str | None = Param(description="Find a user that matches firstName, lastName, and email properties", required=False)
     filter: str | None = Param(description="Filters users with a supported expression for a subset of properties", required=False)
     search: str | None = Param(description="Searches for users with a supported filtering expression for most properties", required=False)
-    limit: float | None = Param(description="Specifies the number of results returned", required=False)
+    limit: float | None = Param(description=RESULT_LIMIT_DESCRIPTION, required=False)
 
 
 class ListUsersLinksSelfOutput(ActionOutput):

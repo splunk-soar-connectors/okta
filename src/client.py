@@ -20,6 +20,8 @@ from soar_sdk.exceptions import ActionFailure, AssetMisconfiguration
 
 
 MAX_PAGES = 1000
+MAX_RESULT_LIMIT = 10_000
+RESULT_LIMIT_DESCRIPTION = f"Maximum number of results to return, from 1 to {MAX_RESULT_LIMIT:,}."
 API_PREFIX = "/api/v1"
 
 
@@ -185,8 +187,8 @@ def object_rows(response: Any, *, allow_object: bool = False) -> list[dict]:
 def result_limit(limit: float | None) -> int | None:
     if limit is None:
         return None
-    if limit <= 0 or not limit.is_integer():
-        raise OktaError("Please provide a valid positive integer value for the 'limit' action parameter.")
+    if not (1 <= limit <= MAX_RESULT_LIMIT) or not limit.is_integer():
+        raise OktaError(f"The 'limit' action parameter must be a whole number from 1 to {MAX_RESULT_LIMIT:,}.")
     return int(limit)
 
 

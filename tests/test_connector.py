@@ -178,6 +178,51 @@ def test_get_user_groups_reads_all_pages(run_action, okta_request):
     assert okta_request.call_args.kwargs["params"] == {"after": "next"}
 
 
+@pytest.mark.parametrize(
+    ("identifier", "endpoint"),
+    [("list_users", "/users"), ("list_user_groups", "/groups"), ("list_providers", "/idps")],
+)
+@pytest.mark.parametrize("arguments", [{}, {"limit": 1}, {"limit": 9999}, {"limit": 10000}, {"limit": "10000"}])
+def test_paged_actions_accept_supported_result_limits(run_action, okta_request, identifier, endpoint, arguments):
+    okta_request.return_value = httpx2.Response(200, json=[{"id": "example-item"}])
+
+    result = run_action(identifier, **arguments)
+
+    assert result.get_status()
+    assert [row["id"] for row in result.get_data()] == ["example-item"]
+    okta_request.assert_called_once()
+    assert okta_request.call_args.args == ("GET", endpoint)
+    assert okta_request.call_args.kwargs == {"params": {"limit": 200}}
+
+
+def test_pagination_stops_at_the_maximum_requested_limit(run_action, okta_request):
+    okta_request.side_effect = [
+        httpx2.Response(
+            200,
+            json=[{"id": str(index)} for index in range(start, start + 200)],
+            headers={"Link": f'<https://example.okta.com/api/v1/users?after={start + 200}>; rel="next"'},
+        )
+        for start in range(0, 10_000, 200)
+    ]
+
+    result = run_action("list_users", limit=10_000)
+
+    assert result.get_status()
+    assert len(result.get_data()) == 10_000
+    assert result.get_data()[-1]["id"] == "9999"
+    assert okta_request.call_count == 50
+
+
+@pytest.mark.parametrize("identifier", ["list_users", "list_user_groups", "list_providers"])
+@pytest.mark.parametrize("limit", [0, -1, 1.5, 10001, "1e+32"])
+def test_paged_actions_reject_invalid_result_limits(run_action, okta_request, identifier, limit):
+    result = run_action(identifier, limit=limit)
+
+    assert not result.get_status()
+    assert result.get_message() == "The 'limit' action parameter must be a whole number from 1 to 10,000."
+    okta_request.assert_not_called()
+
+
 def test_make_request_returns_http_status_and_body(run_action, okta_request):
     endpoint = "/api/v1/users/me"
     okta_request.return_value = httpx2.Response(
