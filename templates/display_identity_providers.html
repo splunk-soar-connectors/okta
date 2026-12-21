@@ -1,13 +1,5 @@
 {% extends 'widgets/widget_template.html' %}
-{% load custom_template %}
-{% block custom_title_prop %}
-  {% if title_logo %}
-    style="background-size: auto 60%; background-position: 50%; background-repeat: no-repeat; background-image: url('/app_resource/{{ title_logo }}');"
-  {% endif %}
-{% endblock %}
-{% block title1 %}{{ title1 }}{% endblock %}
-{% block title2 %}{{ title2 }}{% endblock %}
-{% block custom_tools %}{% endblock %}
+{% block title %}List Identity Providers{% endblock %}
 {% block widget_content %}
   <!-- Main Start Block -->
   <!-- File: display_identity_providers.html
@@ -87,6 +79,10 @@
       <!-- Brands -->
       {% if result.data %}
         {% for curr_idps in result.data %}
+          {% set protocol = curr_idps.protocol or {} %}
+          {% set endpoints = protocol.endpoints or {} %}
+          {% set token = endpoints.token or {} %}
+          {% set authorization = endpoints.authorization or {} %}
           <h3 class="wf-h3-style">{{ curr_idps.name }}</h3>
           <table class="wf-table-horizontal">
             <tr>
@@ -110,7 +106,7 @@
             <tr>
               <th style="text-align: center;">SCOPES</th>
             </tr>
-            {% for scope in curr_idps.protocol.scopes %}
+            {% for scope in protocol.scopes or [] %}
               <tr>
                 <td>{{ scope }}</td>
               </tr>
@@ -128,22 +124,22 @@
             </tr>
             <tr>
               <th>TOKEN</th>
-              <td>{{ curr_idps.protocol.endpoints.token.binding }}</td>
+              <td>{{ token.binding }}</td>
               <td>
                 <a href="javascript:;"
-                   onclick="context_menu(this, [{'contains': ['url'], 'value': '{{ curr_idps.protocol.endpoints.token.url|escapejs }}' }], 0, {{ container.id }}, null, false);">
-                  {{ curr_idps.protocol.endpoints.token.url }}
+                   onclick="context_menu(this, [{'contains': ['url'], 'value': {{ token.url|default("") |tojson|forceescape }} }], 0, {{ container|tojson|forceescape }}, null, false);">
+                  {{ token.url }}
                   &nbsp;<span class="fa fa-caret-down" style="font-size: smaller;"></span>
                 </a>
               </td>
             </tr>
             <tr>
               <th>AUTHORIZATION</th>
-              <td>{{ curr_idps.protocol.endpoints.authorization.binding }}</td>
+              <td>{{ authorization.binding }}</td>
               <td>
                 <a href="javascript:;"
-                   onclick="context_menu(this, [{'contains': ['url'], 'value': '{{ curr_idps.protocol.endpoints.authorization.url|escapejs }}' }], 0, {{ container.id }}, null, false);">
-                  {{ curr_idps.protocol.endpoints.authorization.url }}
+                   onclick="context_menu(this, [{'contains': ['url'], 'value': {{ authorization.url|default("") |tojson|forceescape }} }], 0, {{ container|tojson|forceescape }}, null, false);">
+                  {{ authorization.url }}
                   &nbsp;<span class="fa fa-caret-down" style="font-size: smaller;"></span>
                 </a>
               </td>

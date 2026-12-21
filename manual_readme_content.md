@@ -6,11 +6,12 @@ The pagination mechanism has been implemented for the investigative actions ment
 - list user groups
 - list providers
 - list roles
+- get user groups
 
 The pagination mechanism has been explained below.
 
-- Limit Parameter: This input parameter is used to limit the total number of items (a valid
-  positive integer) to be fetched in action results.
+List Users, List User Groups, and List Providers accept a `limit` from 1 to 10,000.
+Omit `limit` to fetch all matching results within the connector's pagination safeguards.
 
 **Examples**\
 Total items in the end system for reference in the below examples are 950 and internally, every page
@@ -42,15 +43,24 @@ pagination mechanism.
 
   - This will fetch all 950 items
 
-## Port Information
+## Connection
 
-The app uses HTTP/ HTTPS protocol for communicating with the Okta server. Below are the default
-ports used by Splunk SOAR.
+Use the Okta organization's HTTPS URL. Certificate verification is enabled by default.
 
-|         Service Name | Transport Protocol | Port |
-|----------------------|--------------------|------|
-|         http | tcp | 80 |
-|         https | tcp | 443 |
+## User suspension and revocation
+
+Disable User revokes sessions and associated OAuth and OpenID Connect tokens after it suspends
+an active user. If the revocation step fails, run Clear User Sessions for that user to retry it.
+
+## Make request
+
+This action sends relative paths to the configured Okta Management API using the asset's API
+token. It returns the HTTP status code and response body, including for Okta error responses.
+
+## Action result displays
+
+Add Group, Get Group, Get User, List User Groups, List Users, and Set Password use built-in
+SOAR tables. List Providers groups each provider's scopes and endpoints in a custom view.
 
 ## Permissions
 
@@ -95,13 +105,3 @@ The following tables show the Details of the roles and what they can perform.
 | API_ACCESS_MANAGEMENT_ADMIN | API Access Management Administrator | Build custom authorization servers to protect your API endpoints. |
 | REPORT_ADMIN | Report Administrator | View all reports and the System log. |
 | MOBILE_ADMIN | Mobile Administrator | Perform actions related to mobile policies, sign-on policies, mobile devices, and Okta Mobile. |
-
-Port Information
-
-The app uses HTTP/ HTTPS protocol for communicating with the Okta server. Below are the default
-ports used by Splunk SOAR.
-
-|         Service Name | Transport Protocol | Port |
-|----------------------|--------------------|------|
-|         http | tcp | 80 |
-|         https | tcp | 443 |
