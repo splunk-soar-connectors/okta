@@ -16,13 +16,21 @@ OKTA_BASE_URL = "base_url"
 OKTA_API_TOKEN = "api_key"
 OKTA_PAGINATED_ACTIONS_LIST = ["list_users", "list_user_groups", "list_providers", "list_roles"]
 
-OKTA_RESET_PASSWORD_SUCC = "Successfully created one-time token for user to reset password"  # pragma: allowlist secret
+OKTA_RESET_PASSWORD_SUCC = (
+    "Successfully created one-time token for user to reset password"  # pragma: allowlist secret
+)
 
-OKTA_LIMIT_INVALID_MSG_ERR = "Please provide a valid positive integer value for 'limit' action parameter"
-OKTA_LIMIT_NON_ZERO_POSITIVE_MSG_ERR = "Please provide a valid non-zero positive integer value for 'limit' action parameter"
+OKTA_LIMIT_INVALID_MSG_ERR = (
+    "Please provide a valid positive integer value for 'limit' action parameter"
+)
+OKTA_LIMIT_NON_ZERO_POSITIVE_MSG_ERR = (
+    "Please provide a valid non-zero positive integer value for 'limit' action parameter"
+)
 OKTA_PAGINATION_MSG_ERR = "Error occurred while fetching paginated response for action: {action_name}. Error Details: {error_detail}"
 OKTA_MAX_PAGES = 1000
-OKTA_MAX_PAGES_MSG_ERR = "Server kept indicating more pages; aborted pagination after {max_pages} pages"
+OKTA_MAX_PAGES_MSG_ERR = (
+    "Server kept indicating more pages; aborted pagination after {max_pages} pages"
+)
 
 OKTA_DISABLE_USER_SUCC = "Successfully disabled the user"
 OKTA_ALREADY_DISABLED_USER_ERR = "User is already disabled"
@@ -50,7 +58,9 @@ OKTA_TEST_CONNECTIVITY_PASSED = "Test Connectivity Passed"
 OKTA_INVALID_USER_MSG = "Please provide a valid user_id"
 
 OKTA_CLEAR_USER_SESSIONS_SUCC = "Successfully cleared user sessions"
-OKTA_SEND_PUSH_NOTIFICATION_ERR_MSG = "Please configure factor_type '{factor_type}' for the user '{user_id}'"
+OKTA_SEND_PUSH_NOTIFICATION_ERR_MSG = (
+    "Please configure factor_type '{factor_type}' for the user '{user_id}'"
+)
 
 # DO NOT MODIFY!
 # A fixed field used by Okta to the integration
@@ -59,12 +69,18 @@ UNEXPECTED_RESPONSE_MSG = "Unexpected response received"
 
 # Constants relating to '_get_error_message_from_exception'
 ERR_CODE_MSG = "Error code unavailable"
-ERR_MSG_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+ERR_MSG_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 PARSE_ERR_MSG = "Unable to parse the error message. Please check the asset configuration and|or action parameters"
 TYPE_ERR_MSG = "Error occurred while connecting to the Okta Server. Please check the asset configuration and|or the action parameters"
 
 # Constants relating to value_list check
-FACTOR_TYPE_VALUE_LIST = ["push", "sms (not yet implemented)", "token:software:totp (not yet implemented)"]
+FACTOR_TYPE_VALUE_LIST = [
+    "push",
+    "sms (not yet implemented)",
+    "token:software:totp (not yet implemented)",
+]
 RECEIVE_TYPE_VALUE_LIST = ["Email", "UI"]
 IDENTITY_PROVIDERS_TYPE_VALUE_LIST = ["SAML2", "FACEBOOK", "GOOGLE", "LINKEDIN", "MICROSOFT"]
 ROLE_TYPE_VALUE_LIST = [

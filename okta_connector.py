@@ -52,7 +52,12 @@ class OktaConnector(BaseConnector):
         if 200 <= response.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -89,7 +94,8 @@ class OktaConnector(BaseConnector):
         except Exception as e:
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {self._get_error_message_from_exception(e)}"
+                    phantom.APP_ERROR,
+                    f"Unable to parse JSON response. Error: {self._get_error_message_from_exception(e)}",
                 ),
                 None,
             )
@@ -100,7 +106,9 @@ class OktaConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, r)
 
         # You should process the error returned in the json
-        error_msg = self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}"))
+        error_msg = self._handle_py_ver_compat_for_input_str(
+            r.text.replace("{", "{{").replace("}", "}}")
+        )
         error_msg = resp_json.get("errorSummary", error_msg)
 
         error_cause = resp_json.get("errorCauses", [{}])
@@ -119,7 +127,8 @@ class OktaConnector(BaseConnector):
         except Exception as e:
             return RetVal(
                 action_result.set_status(
-                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {self._get_error_message_from_exception(e)}"
+                    phantom.APP_ERROR,
+                    f"Unable to parse JSON response. Error: {self._get_error_message_from_exception(e)}",
                 ),
                 None,
             )
@@ -130,7 +139,9 @@ class OktaConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         # You should process the error returned in the json
-        error_msg = self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}"))
+        error_msg = self._handle_py_ver_compat_for_input_str(
+            r.text.replace("{", "{{").replace("}", "}}")
+        )
         error_msg = resp_json.get("errorSummary", error_msg)
 
         error_cause = resp_json.get("errorCauses", [{}])
@@ -169,7 +180,8 @@ class OktaConnector(BaseConnector):
 
         # everything else is actually an error at this point
         message = "Can't process response from server. Status Code: {} Data from server: {}".format(
-            r.status_code, self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}"))
+            r.status_code,
+            self._handle_py_ver_compat_for_input_str(r.text.replace("{", "{{").replace("}", "}}")),
         )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
@@ -185,7 +197,9 @@ class OktaConnector(BaseConnector):
             if input_str and self._python_version == 2:
                 input_str = UnicodeDammit(input_str).unicode_markup.encode("utf-8")
         except:
-            self.debug_print("Error occurred while handling python 2to3 compatibility for the input string")
+            self.debug_print(
+                "Error occurred while handling python 2to3 compatibility for the input string"
+            )
 
         return input_str
 
@@ -231,14 +245,18 @@ class OktaConnector(BaseConnector):
 
         return error_text
 
-    def _make_rest_call(self, endpoint, action_result, headers=None, params=None, json=None, data=None, method="get"):
+    def _make_rest_call(
+        self, endpoint, action_result, headers=None, params=None, json=None, data=None, method="get"
+    ):
         resp_json = None
         config = self.get_config()
 
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         url = f"{self._base_url}/api/v1{endpoint}"
 
@@ -254,10 +272,20 @@ class OktaConnector(BaseConnector):
         }
 
         try:
-            r = request_func(url, json=json, data=data, headers=headers, params=params, verify=config.get("verify_server_cert", True))
+            r = request_func(
+                url,
+                json=json,
+                data=data,
+                headers=headers,
+                params=params,
+                verify=config.get("verify_server_cert", True),
+            )
         except Exception as e:
             return RetVal(
-                action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {self._get_error_message_from_exception(e)}"),
+                action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Error Connecting to server. Details: {self._get_error_message_from_exception(e)}",
+                ),
                 resp_json,
             )
 
@@ -274,7 +302,9 @@ class OktaConnector(BaseConnector):
 
         self.save_progress("Connecting to endpoint /users/me to test connectivity")
         # make rest call
-        ret_val, _response = self._make_rest_call("/users/me", action_result, params=None, headers=None)
+        ret_val, _response = self._make_rest_call(
+            "/users/me", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             self.save_progress(OKTA_TEST_CONNECTIVITY_FAILED)
@@ -297,11 +327,15 @@ class OktaConnector(BaseConnector):
         while not stop_pagination:
             pages_fetched += 1
             if pages_fetched > OKTA_MAX_PAGES:
-                action_result.set_status(phantom.APP_ERROR, OKTA_MAX_PAGES_MSG_ERR.format(max_pages=OKTA_MAX_PAGES))
+                action_result.set_status(
+                    phantom.APP_ERROR, OKTA_MAX_PAGES_MSG_ERR.format(max_pages=OKTA_MAX_PAGES)
+                )
                 return None
             after_count = 0
             # make rest call
-            ret_val, response = self._make_rest_call(endpoint, action_result, params=params, headers=headers)
+            ret_val, response = self._make_rest_call(
+                endpoint, action_result, params=params, headers=headers
+            )
 
             if phantom.is_fail(ret_val):
                 return None
@@ -339,9 +373,13 @@ class OktaConnector(BaseConnector):
                     if not params:
                         params = dict()
                     if not link.find("&", link.find("after=")) == -1:
-                        params["after"] = link[link.find("after=") + 6 : link.find("&", link.find("after="))]
+                        params["after"] = link[
+                            link.find("after=") + 6 : link.find("&", link.find("after="))
+                        ]
                     else:
-                        params["after"] = link[link.find("after=") + 6 : link.find(">", link.find("after="))]
+                        params["after"] = link[
+                            link.find("after=") + 6 : link.find(">", link.find("after="))
+                        ]
                     after_count = after_count + 1
                     break
                 else:
@@ -356,7 +394,9 @@ class OktaConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, OKTA_LIMIT_INVALID_MSG_ERR), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, OKTA_LIMIT_INVALID_MSG_ERR
+                    ), None
 
                 parameter = int(parameter)
             except:
@@ -365,7 +405,9 @@ class OktaConnector(BaseConnector):
             if parameter < 0:
                 return action_result.set_status(phantom.APP_ERROR, OKTA_LIMIT_INVALID_MSG_ERR), None
             if not allow_zero and parameter == 0:
-                return action_result.set_status(phantom.APP_ERROR, OKTA_LIMIT_NON_ZERO_POSITIVE_MSG_ERR), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, OKTA_LIMIT_NON_ZERO_POSITIVE_MSG_ERR
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -385,12 +427,17 @@ class OktaConnector(BaseConnector):
 
         params = {"q": query, "filter": filter_param, "search": search, "limit": 200}
 
-        users_list = self._get_paginated_results("/users", limit, action_result, params=params, headers=None)
+        users_list = self._get_paginated_results(
+            "/users", limit, action_result, params=params, headers=None
+        )
 
         if users_list is None:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                OKTA_PAGINATION_MSG_ERR.format(action_name=self.get_action_identifier(), error_detail=action_result.get_message()),
+                OKTA_PAGINATION_MSG_ERR.format(
+                    action_name=self.get_action_identifier(),
+                    error_detail=action_result.get_message(),
+                ),
             )
 
         # Add the users_list into the data section
@@ -420,12 +467,17 @@ class OktaConnector(BaseConnector):
 
         params = {"q": query, "filter": filter_param, "limit": 200}
 
-        user_groups_list = self._get_paginated_results("/groups", limit, action_result, params=params, headers=None)
+        user_groups_list = self._get_paginated_results(
+            "/groups", limit, action_result, params=params, headers=None
+        )
 
         if user_groups_list is None:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                OKTA_PAGINATION_MSG_ERR.format(action_name=self.get_action_identifier(), error_detail=action_result.get_message()),
+                OKTA_PAGINATION_MSG_ERR.format(
+                    action_name=self.get_action_identifier(),
+                    error_detail=action_result.get_message(),
+                ),
             )
 
         # Add the response into the data section
@@ -449,7 +501,10 @@ class OktaConnector(BaseConnector):
         user_id = self._handle_py_ver_compat_for_input_str(param["user_id"])
         receive_type = param["receive_type"]
         if receive_type not in RECEIVE_TYPE_VALUE_LIST:
-            return action_result.set_status(phantom.APP_ERROR, VALUE_LIST_VALIDATION_MSG.format(RECEIVE_TYPE_VALUE_LIST, "receive_type"))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                VALUE_LIST_VALIDATION_MSG.format(RECEIVE_TYPE_VALUE_LIST, "receive_type"),
+            )
 
         params = dict()
         params["sendEmail"] = True
@@ -458,7 +513,10 @@ class OktaConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            f"/users/{quote(str(user_id), safe='')}/lifecycle/reset_password", action_result, params=params, method="post"
+            f"/users/{quote(str(user_id), safe='')}/lifecycle/reset_password",
+            action_result,
+            params=params,
+            method="post",
         )
 
         if phantom.is_fail(ret_val):
@@ -483,7 +541,9 @@ class OktaConnector(BaseConnector):
         request = {"credentials": {"password": {"value": new_password}}}
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}", action_result, json=request, method="post")
+        ret_val, response = self._make_rest_call(
+            f"/users/{quote(str(user_id), safe='')}", action_result, json=request, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -504,16 +564,26 @@ class OktaConnector(BaseConnector):
         user_id = self._handle_py_ver_compat_for_input_str(param["id"])
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}/lifecycle/suspend", action_result, method="post")
+        ret_val, response = self._make_rest_call(
+            f"/users/{quote(str(user_id), safe='')}/lifecycle/suspend", action_result, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             message = action_result.get_message()
             if "Cannot suspend a user that is not active" in message:
-                status_ret_val, user_response = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}", action_result)
-                user_status = user_response.get("status") if phantom.is_success(status_ret_val) and isinstance(user_response, dict) else None
+                status_ret_val, user_response = self._make_rest_call(
+                    f"/users/{quote(str(user_id), safe='')}", action_result
+                )
+                user_status = (
+                    user_response.get("status")
+                    if phantom.is_success(status_ret_val) and isinstance(user_response, dict)
+                    else None
+                )
                 if user_status in ("SUSPENDED", "DEPROVISIONED"):
                     action_result.update_summary({"user_status": user_status})
-                    return action_result.set_status(phantom.APP_SUCCESS, OKTA_ALREADY_DISABLED_USER_ERR)
+                    return action_result.set_status(
+                        phantom.APP_SUCCESS, OKTA_ALREADY_DISABLED_USER_ERR
+                    )
                 if user_status:
                     action_result.update_summary({"user_status": user_status})
                     return action_result.set_status(
@@ -521,7 +591,8 @@ class OktaConnector(BaseConnector):
                         f"User could not be suspended: current lifecycle status is {user_status}. The user is not disabled.",
                     )
                 return action_result.set_status(
-                    phantom.APP_ERROR, "User could not be suspended and the current lifecycle status could not be verified."
+                    phantom.APP_ERROR,
+                    "User could not be suspended and the current lifecycle status could not be verified.",
                 )
             return action_result.get_status()
 
@@ -532,7 +603,10 @@ class OktaConnector(BaseConnector):
             method="delete",
         )
         if phantom.is_fail(revoke_ret_val):
-            return action_result.set_status(phantom.APP_ERROR, "User was suspended, but existing sessions or OAuth tokens could not be revoked")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "User was suspended, but existing sessions or OAuth tokens could not be revoked",
+            )
 
         # Add the response into the data section
         action_result.add_data(response)
@@ -550,7 +624,9 @@ class OktaConnector(BaseConnector):
         user_id = param["id"]
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}/sessions", action_result, method="delete")
+        ret_val, response = self._make_rest_call(
+            f"/users/{quote(str(user_id), safe='')}/sessions", action_result, method="delete"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -571,23 +647,37 @@ class OktaConnector(BaseConnector):
         user_id = self._handle_py_ver_compat_for_input_str(param["id"])
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}/lifecycle/unsuspend", action_result, method="post")
+        ret_val, response = self._make_rest_call(
+            f"/users/{quote(str(user_id), safe='')}/lifecycle/unsuspend",
+            action_result,
+            method="post",
+        )
 
         if phantom.is_fail(ret_val):
             message = action_result.get_message()
             if "Cannot unsuspend a user that is not suspended" in message:
-                status_ret_val, user_response = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}", action_result)
-                user_status = user_response.get("status") if phantom.is_success(status_ret_val) and isinstance(user_response, dict) else None
+                status_ret_val, user_response = self._make_rest_call(
+                    f"/users/{quote(str(user_id), safe='')}", action_result
+                )
+                user_status = (
+                    user_response.get("status")
+                    if phantom.is_success(status_ret_val) and isinstance(user_response, dict)
+                    else None
+                )
                 if user_status == "ACTIVE":
                     action_result.update_summary({"user_status": user_status})
-                    return action_result.set_status(phantom.APP_SUCCESS, OKTA_ALREADY_ENABLED_USER_ERR)
+                    return action_result.set_status(
+                        phantom.APP_SUCCESS, OKTA_ALREADY_ENABLED_USER_ERR
+                    )
                 if user_status:
                     action_result.update_summary({"user_status": user_status})
                     return action_result.set_status(
-                        phantom.APP_ERROR, f"User could not be unsuspended: current lifecycle status is {user_status}."
+                        phantom.APP_ERROR,
+                        f"User could not be unsuspended: current lifecycle status is {user_status}.",
                     )
                 return action_result.set_status(
-                    phantom.APP_ERROR, "User could not be unsuspended and the current lifecycle status could not be verified."
+                    phantom.APP_ERROR,
+                    "User could not be unsuspended and the current lifecycle status could not be verified.",
                 )
             return action_result.get_status()
 
@@ -607,7 +697,9 @@ class OktaConnector(BaseConnector):
         user_id = self._handle_py_ver_compat_for_input_str(param["user_id"])
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            f"/users/{quote(str(user_id), safe='')}", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -634,7 +726,9 @@ class OktaConnector(BaseConnector):
         group_id = self._handle_py_ver_compat_for_input_str(param["group_id"])
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"/groups/{quote(str(group_id), safe='')}", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            f"/groups/{quote(str(group_id), safe='')}", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -664,7 +758,9 @@ class OktaConnector(BaseConnector):
         user_id = param["user_id"]
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}/groups", action_result)
+        ret_val, response = self._make_rest_call(
+            f"/users/{quote(str(user_id), safe='')}/groups", action_result
+        )
 
         if phantom.is_fail(ret_val):
             action_result.set_status(phantom.APP_ERROR, response)
@@ -691,7 +787,9 @@ class OktaConnector(BaseConnector):
         request = {"profile": {"name": name, "description": description}}
 
         # make rest call
-        ret_val, response = self._make_rest_call("/groups", action_result, json=request, method="post")
+        ret_val, response = self._make_rest_call(
+            "/groups", action_result, json=request, method="post"
+        )
 
         if phantom.is_fail(ret_val):
             message = action_result.get_message()
@@ -719,7 +817,10 @@ class OktaConnector(BaseConnector):
         query = param.get("query", "")
         type_param = param.get("type", "")
         if type_param and type_param not in IDENTITY_PROVIDERS_TYPE_VALUE_LIST:
-            return action_result.set_status(phantom.APP_ERROR, VALUE_LIST_VALIDATION_MSG.format(IDENTITY_PROVIDERS_TYPE_VALUE_LIST, "type"))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                VALUE_LIST_VALIDATION_MSG.format(IDENTITY_PROVIDERS_TYPE_VALUE_LIST, "type"),
+            )
 
         ret_val, limit = self._validate_integer(action_result, param.get("limit"))
 
@@ -729,17 +830,24 @@ class OktaConnector(BaseConnector):
         params = dict()
         params = {"limit": 200, "q": query, "type": type_param}
 
-        providers_list = self._get_paginated_results("/idps", limit, action_result, params=params, headers=None)
+        providers_list = self._get_paginated_results(
+            "/idps", limit, action_result, params=params, headers=None
+        )
 
         if providers_list is None:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                OKTA_PAGINATION_MSG_ERR.format(action_name=self.get_action_identifier(), error_detail=action_result.get_message()),
+                OKTA_PAGINATION_MSG_ERR.format(
+                    action_name=self.get_action_identifier(),
+                    error_detail=action_result.get_message(),
+                ),
             )
 
         # Add the response into the data section
         for item in providers_list:
-            item.get("protocol", {}).get("credentials", {}).get("client", {}).pop("client_secret", None)
+            item.get("protocol", {}).get("credentials", {}).get("client", {}).pop(
+                "client_secret", None
+            )
             action_result.add_data(item)
 
         # Add a dictionary that is made up of the most important values from data into the summary
@@ -758,12 +866,21 @@ class OktaConnector(BaseConnector):
 
         user_id = self._handle_py_ver_compat_for_input_str(param["user_id"])
 
-        roles_list = self._get_paginated_results(f"/users/{quote(str(user_id), safe='')}/roles", None, action_result, params=None, headers=None)
+        roles_list = self._get_paginated_results(
+            f"/users/{quote(str(user_id), safe='')}/roles",
+            None,
+            action_result,
+            params=None,
+            headers=None,
+        )
 
         if roles_list is None:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                OKTA_PAGINATION_MSG_ERR.format(action_name=self.get_action_identifier(), error_detail=action_result.get_message()),
+                OKTA_PAGINATION_MSG_ERR.format(
+                    action_name=self.get_action_identifier(),
+                    error_detail=action_result.get_message(),
+                ),
             )
 
         # Add the response into the data section
@@ -788,11 +905,16 @@ class OktaConnector(BaseConnector):
         type_param = param["type"]
 
         if type_param not in ROLE_TYPE_VALUE_LIST:
-            return action_result.set_status(phantom.APP_ERROR, VALUE_LIST_VALIDATION_MSG.format(ROLE_TYPE_VALUE_LIST, "type"))
+            return action_result.set_status(
+                phantom.APP_ERROR, VALUE_LIST_VALIDATION_MSG.format(ROLE_TYPE_VALUE_LIST, "type")
+            )
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            f"/users/{quote(str(user_id), safe='')}/roles", action_result, json={"type": type_param}, method="post"
+            f"/users/{quote(str(user_id), safe='')}/roles",
+            action_result,
+            json={"type": type_param},
+            method="post",
         )
 
         if phantom.is_fail(ret_val):
@@ -816,7 +938,9 @@ class OktaConnector(BaseConnector):
 
         user_id = self._handle_py_ver_compat_for_input_str(param["user_id"])
         role_id = self._handle_py_ver_compat_for_input_str(param["role_id"])
-        ret_val, _response = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}", action_result, params=None, headers=None)
+        ret_val, _response = self._make_rest_call(
+            f"/users/{quote(str(user_id), safe='')}", action_result, params=None, headers=None
+        )
 
         # Check the user is valid or not
         if phantom.is_fail(ret_val):
@@ -824,7 +948,9 @@ class OktaConnector(BaseConnector):
 
         # make rest call
         ret_val, _response = self._make_rest_call(
-            f"/users/{quote(str(user_id), safe='')}/roles/{quote(str(role_id), safe='')}", action_result, method="delete"
+            f"/users/{quote(str(user_id), safe='')}/roles/{quote(str(role_id), safe='')}",
+            action_result,
+            method="delete",
         )
         if phantom.is_fail(ret_val):
             message = action_result.get_message()
@@ -848,14 +974,19 @@ class OktaConnector(BaseConnector):
         user_id = self._handle_py_ver_compat_for_input_str(param["email"])
         factor_type = param.get("factortype", "push")
         if factor_type not in FACTOR_TYPE_VALUE_LIST:
-            return action_result.set_status(phantom.APP_ERROR, VALUE_LIST_VALIDATION_MSG.format(FACTOR_TYPE_VALUE_LIST, "factortype"))
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                VALUE_LIST_VALIDATION_MSG.format(FACTOR_TYPE_VALUE_LIST, "factortype"),
+            )
 
         # Removing " (not yet implemented)" from the factor_type variable
         # Remove the below line, once the action is implemented for the "sms" and the "token:software:totp" factor_types
         factor_type = factor_type.split(" (not yet implemented)")[0]
 
         # get user
-        ret_val, response_user = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}", action_result, method="get")
+        ret_val, response_user = self._make_rest_call(
+            f"/users/{quote(str(user_id), safe='')}", action_result, method="get"
+        )
         if phantom.is_fail(ret_val):
             self.save_progress(f"[-] Okta /users/{user_id}: {response_user!s}")
             return action_result.get_status()
@@ -863,7 +994,9 @@ class OktaConnector(BaseConnector):
         # get factors
         try:
             user_id = response_user["id"]
-            ret_val, response_factor = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}/factors", action_result, method="get")
+            ret_val, response_factor = self._make_rest_call(
+                f"/users/{quote(str(user_id), safe='')}/factors", action_result, method="get"
+            )
             if phantom.is_fail(ret_val):
                 self.save_progress(f"[-] get factors /users/{user_id}/factors: {response_factor!s}")
                 return action_result.get_status()
@@ -873,18 +1006,27 @@ class OktaConnector(BaseConnector):
             for factor in response_factor:
                 factor_link_verify_href = factor.get("_links", {}).get("verify", {}).get("href", {})
                 if factor_type in factor["factorType"] and len(factor_link_verify_href) > 0:
-                    self.save_progress("[-] process factor -- factor_link_verify_href: " + factor_link_verify_href)
+                    self.save_progress(
+                        "[-] process factor -- factor_link_verify_href: " + factor_link_verify_href
+                    )
                     factor_link_verify_uri = factor_link_verify_href.split("v1")[1]
             if not factor_link_verify_uri:
                 self.save_progress("[-] error retriving factor_type: " + factor_type)
                 return action_result.set_status(
-                    phantom.APP_ERROR, OKTA_SEND_PUSH_NOTIFICATION_ERR_MSG.format(factor_type=factor_type, user_id=user_id)
+                    phantom.APP_ERROR,
+                    OKTA_SEND_PUSH_NOTIFICATION_ERR_MSG.format(
+                        factor_type=factor_type, user_id=user_id
+                    ),
                 )
 
             # call verify
-            ret_val, response_verify = self._make_rest_call(factor_link_verify_uri, action_result, method="post")
+            ret_val, response_verify = self._make_rest_call(
+                factor_link_verify_uri, action_result, method="post"
+            )
             if phantom.is_fail(ret_val):
-                self.save_progress(f"[-] send push notification (call verify) {response_verify!s} - {factor_link_verify_uri}")
+                self.save_progress(
+                    f"[-] send push notification (call verify) {response_verify!s} - {factor_link_verify_uri}"
+                )
                 return action_result.get_status()
 
             try:
@@ -892,15 +1034,18 @@ class OktaConnector(BaseConnector):
                 if not transaction_url:
                     if factor_type == "sms":
                         return action_result.set_status(
-                            phantom.APP_ERROR, "The action has not yet been implemented for the 'sms' factortype workflow"
+                            phantom.APP_ERROR,
+                            "The action has not yet been implemented for the 'sms' factortype workflow",
                         )
                     elif factor_type == "token:software:totp":
                         return action_result.set_status(
-                            phantom.APP_ERROR, "The action has not yet been implemented for the 'token:software:totp' factortype workflow"
+                            phantom.APP_ERROR,
+                            "The action has not yet been implemented for the 'token:software:totp' factortype workflow",
                         )
                     else:
                         return action_result.set_status(
-                            phantom.APP_ERROR, "Error occurred while fetching the polling link for the 'push' factortype workflow"
+                            phantom.APP_ERROR,
+                            "Error occurred while fetching the polling link for the 'push' factortype workflow",
                         )
 
                 transaction_url = transaction_url.split("v1")[1]
@@ -918,18 +1063,24 @@ class OktaConnector(BaseConnector):
                 time.sleep(5)
                 hard_limit -= 1
                 self.save_progress(f"[-] {hard_limit} - Awaiting Okta Push response")
-                ret_val, response_verify_ack = self._make_rest_call(transaction_url, action_result, method="get")
+                ret_val, response_verify_ack = self._make_rest_call(
+                    transaction_url, action_result, method="get"
+                )
                 if phantom.is_fail(ret_val):
                     self.save_progress(f"[-] Okta Verify ACK (loop): {response_verify_ack}")
                     return action_result.get_status()
                 # self.save_progress("[-] VERIFY ACK: {}".format(response_verify_ack))
 
-                if response_verify_ack["factorResult"] in ["TIMEOUT", "REJECTED", "SUCCESS"] or hard_limit == 0:
+                if (
+                    response_verify_ack["factorResult"] in ["TIMEOUT", "REJECTED", "SUCCESS"]
+                    or hard_limit == 0
+                ):
                     ack_flag = True
                     self.save_progress(f"[-] Okta Verify ACK: {response_verify_ack!s}")
         except Exception as e:
             return action_result.set_status(
-                phantom.APP_ERROR, f"Error occurred while processing reponse from server. {self._get_error_message_from_exception(e)}"
+                phantom.APP_ERROR,
+                f"Error occurred while processing reponse from server. {self._get_error_message_from_exception(e)}",
             )
 
         action_result.add_data(response_verify_ack)
@@ -949,7 +1100,10 @@ class OktaConnector(BaseConnector):
 
         factor_result = response_verify_ack.get("factorResult")
         if factor_result != "SUCCESS":
-            return action_result.set_status(phantom.APP_ERROR, f"Okta push verification did not succeed: {factor_result or 'NO_RESULT'}")
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"Okta push verification did not succeed: {factor_result or 'NO_RESULT'}",
+            )
 
         return action_result.set_status(phantom.APP_SUCCESS, "Successfully sent push notification")
 
@@ -961,26 +1115,41 @@ class OktaConnector(BaseConnector):
         user_id = param["user_id"]
 
         # translate user_id to name:
-        ret_val, response = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}", action_result, method="get")
+        ret_val, response = self._make_rest_call(
+            f"/users/{quote(str(user_id), safe='')}", action_result, method="get"
+        )
         if phantom.is_fail(ret_val):
-            return action_result.set_status(phantom.APP_ERROR, f"Invalid user_id: {user_id}. {response!s}")
+            return action_result.set_status(
+                phantom.APP_ERROR, f"Invalid user_id: {user_id}. {response!s}"
+            )
         user_name = response["profile"]["login"]
 
         # translate group_id to name:
-        ret_val, response = self._make_rest_call(f"/groups/{quote(str(group_id), safe='')}", action_result, method="get")
+        ret_val, response = self._make_rest_call(
+            f"/groups/{quote(str(group_id), safe='')}", action_result, method="get"
+        )
         if phantom.is_fail(ret_val):
             return action_result.set_status(phantom.APP_ERROR, f"Invalid group_id: {group_id}")
         group_name = response["profile"]["name"]
 
         # update group membership:
         ret_val, response = self._make_rest_call(
-            f"/groups/{quote(str(group_id), safe='')}/users/{quote(str(user_id), safe='')}", action_result, method="put"
+            f"/groups/{quote(str(group_id), safe='')}/users/{quote(str(user_id), safe='')}",
+            action_result,
+            method="put",
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         if not response:
-            action_result.add_data({"user_id": user_id, "user_name": user_name, "group_id": group_id, "group_name": group_name})
+            action_result.add_data(
+                {
+                    "user_id": user_id,
+                    "user_name": user_name,
+                    "group_id": group_id,
+                    "group_name": group_name,
+                }
+            )
         else:
             action_result.add_data(response)
 
@@ -990,7 +1159,10 @@ class OktaConnector(BaseConnector):
         summary["group_id"] = group_id
         summary["group_name"] = group_name
 
-        return action_result.set_status(phantom.APP_SUCCESS, f"Added user '{user_name}' ({user_id}) to group '{group_name}' ({group_id})")
+        return action_result.set_status(
+            phantom.APP_SUCCESS,
+            f"Added user '{user_name}' ({user_id}) to group '{group_name}' ({group_id})",
+        )
 
     def _handle_remove_group_user(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -1001,26 +1173,39 @@ class OktaConnector(BaseConnector):
         group_id = param["group_id"]
 
         # translate user_id to name:
-        ret_val, response = self._make_rest_call(f"/users/{quote(str(user_id), safe='')}", action_result, method="get")
+        ret_val, response = self._make_rest_call(
+            f"/users/{quote(str(user_id), safe='')}", action_result, method="get"
+        )
         if phantom.is_fail(ret_val):
             return action_result.set_status(phantom.APP_ERROR, f"Invalid user_id: {user_id}")
         user_name = response["profile"]["login"]
 
         # translate group_id to name:
-        ret_val, response = self._make_rest_call(f"/groups/{quote(str(group_id), safe='')}", action_result, method="get")
+        ret_val, response = self._make_rest_call(
+            f"/groups/{quote(str(group_id), safe='')}", action_result, method="get"
+        )
         if phantom.is_fail(ret_val):
             return action_result.set_status(phantom.APP_ERROR, f"Invalid group_id: {group_id}")
         group_name = response["profile"]["name"]
 
         # remove user from group
         ret_val, response = self._make_rest_call(
-            f"/groups/{quote(str(group_id), safe='')}/users/{quote(str(user_id), safe='')}", action_result, method="delete"
+            f"/groups/{quote(str(group_id), safe='')}/users/{quote(str(user_id), safe='')}",
+            action_result,
+            method="delete",
         )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
         if not response:
-            action_result.add_data({"user_id": user_id, "user_name": user_name, "group_id": group_id, "group_name": group_name})
+            action_result.add_data(
+                {
+                    "user_id": user_id,
+                    "user_name": user_name,
+                    "group_id": group_id,
+                    "group_name": group_name,
+                }
+            )
         else:
             action_result.add_data(response)
         summary = action_result.update_summary({})
@@ -1029,7 +1214,10 @@ class OktaConnector(BaseConnector):
         summary["group_id"] = group_id
         summary["group_name"] = group_name
 
-        return action_result.set_status(phantom.APP_SUCCESS, f"Removed user '{user_name}' ({user_id}) from group '{group_name}' ({group_id})")
+        return action_result.set_status(
+            phantom.APP_SUCCESS,
+            f"Removed user '{user_name}' ({user_id}) from group '{group_name}' ({group_id})",
+        )
 
     def handle_action(self, param):
         ret_val = phantom.APP_SUCCESS
@@ -1103,7 +1291,10 @@ class OktaConnector(BaseConnector):
         try:
             self._python_version = int(sys.version_info[0])
         except:
-            return self.set_status(phantom.APP_ERROR, "Error occurred while getting the Phantom server's Python major version.")
+            return self.set_status(
+                phantom.APP_ERROR,
+                "Error occurred while getting the Phantom server's Python major version.",
+            )
 
         self._state = self.load_state()
         if not isinstance(self._state, dict):
@@ -1138,7 +1329,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -1157,7 +1350,8 @@ if __name__ == "__main__":
         try:
             login_url = BaseConnector._get_phantom_base_url() + "/login"
             print("Accessing the Login page")
-            r = requests.get(login_url, verify=verify)  # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            # nosemgrep: python.requests.best-practice.use-timeout.use-timeout
+            r = requests.get(login_url, verify=verify)
             csrftoken = r.cookies["csrftoken"]
 
             data = dict()
