@@ -370,10 +370,10 @@ class OktaConnector(BaseConnector):
                 link = link.strip()
 
                 # Fetch the next page link from the entire link string
-                if not link.find('"next"') == -1:
+                if link.find('"next"') != -1:
                     if not params:
                         params = dict()
-                    if not link.find("&", link.find("after=")) == -1:
+                    if link.find("&", link.find("after=")) != -1:
                         params["after"] = link[
                             link.find("after=") + 6 : link.find("&", link.find("after="))
                         ]
