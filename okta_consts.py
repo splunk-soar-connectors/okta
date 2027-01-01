@@ -1,4 +1,4 @@
-# File: okta_consts.py
+# This source file is okta_consts.py.
 #
 # Copyright (c) 2018-2026 Splunk Inc.
 #
